@@ -1043,3 +1043,132 @@ figcaption {
     flex: 0 0 44px !important;
   }
 }
+
+/* ---------- Scatter ---------- */
+.scatter-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 2rem;
+  align-items: start;
+}
+.scatter-figure {
+  margin: 0;
+  min-width: 0;
+}
+.scatter {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+.scatter .grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.scatter .tick {
+  font-size: 11px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.scatter .axis-label {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+.scatter .dots circle {
+  fill: #3b528b;
+  fill-opacity: 0.38;
+  transition: transform 0.45s var(--ease);
+}
+.scatter .fit {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.scatter .special {
+  transition: transform 0.45s var(--ease);
+}
+.scatter .special circle {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.scatter .special.b circle {
+  fill: var(--compare-b);
+}
+.scatter .special text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.scatter .hover-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.caveat {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  border-left: 3px solid var(--accent);
+  padding: 0.1rem 0 0.1rem 0.75rem;
+  margin: 0.75rem 0 0;
+  max-width: 52em;
+}
+.scatter-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: sticky;
+  top: 5rem;
+}
+.stat-block,
+.locator {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+.locator .us-map .county-selected .line {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+.locator .us-map .county-highlight {
+  fill: var(--compare-b);
+  stroke: var(--compare-b);
+}
+.locator .us-map .county-selected .halo {
+  stroke-width: 3;
+}
+.locator p {
+  margin: 0.4rem 0 0;
+}
+@media (max-width: 900px) {
+  .scatter-layout {
+    grid-template-columns: 1fr;
+  }
+  .scatter-side {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .scatter-side {
+    grid-template-columns: 1fr;
+  }
+}
+
+.us-map .locator-pin {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.scatter-side > button {
+  align-self: flex-start;
+}

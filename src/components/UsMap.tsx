@@ -156,6 +156,10 @@ export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, o
           <g className="county-selected" aria-hidden="true">
             <path className="halo" d={selected.d} />
             <path className="line" d={selected.d} />
+            {compact && (() => {
+              const [cx, cy] = geo.path.centroid(selected.f)
+              return <circle className="locator-pin" cx={cx} cy={cy} r={14} />
+            })()}
           </g>
         )}
       </g>

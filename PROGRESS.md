@@ -33,3 +33,11 @@
 - `npm run build` → `✓ built`
 - Screenshots: screenshots/task3/compare-desktop.png, compare-phone.png, compare-empty-desktop.png, compare-empty-phone.png
 - Fixes from the screenshots: the US marker overlapped value labels, so labels now get a background. The headline picked the ACS poverty measure, so it is now limited to PLACES health measures.
+
+## Task 4 · Scatter explorer (2026-12-09)
+
+- Explore page (`?view=scatter&x=…&y=…&c=…`): pick any two of the 12 county measures (plus a swap button). Every county with both values is a dot (2,956 for poverty × diabetes). Dashed OLS fit line clipped to the plot. Pearson r shown in the title and in a stat block, with a generated takeaway ("Counties with higher poverty tend to have higher diabetes — a strong positive relationship (r = 0.71)."). Delaunay nearest-dot hover with a tooltip. A compact locator map shows where the hovered or selected county is, with an "Open on the map" link that pins it on the map page. Click selects a county. The selected county (`c`) and compared counties (`a`, `b`) from the Compare page are highlighted and labelled. Dots animate (450 ms) when axes change. The "correlation isn't causation" sentence sits under the chart, with the source and the n of left-out counties.
+- `npm test` → `Test Files 3 passed (3) · Tests 60 passed (60)` (regression() is unit-tested)
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/task4/scatter-desktop.png, screenshots/task4/scatter-phone.png
+- Fixes from the screenshots: the fit line ran past the plot area (now clipped); a selected county was a speck on the locator map (it now has a ring marker).
