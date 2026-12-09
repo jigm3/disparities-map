@@ -60,3 +60,29 @@ All files were downloaded on **2026-12-09 (UTC)** by `scripts/download.ts`.
 | Publisher | US Census Bureau, Cartographic Boundary Files 2024 (1:5,000,000) |
 | URLs | https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip and …/cb_2024_us_state_5m.zip |
 | Notes | Used instead of the `us-atlas` npm package (2017 boundaries), which lacks Connecticut's planning regions. See DECISIONS.md. |
+
+## US Census Bureau: 2024 ACS Code Lists
+
+| | |
+|---|---|
+| Publisher | US Census Bureau, American Community Survey technical documentation |
+| URL | https://www2.census.gov/programs-surveys/acs/tech_docs/code_lists/2024_ACS_Code_Lists.xlsx |
+| Downloaded | 2026-12-09 (data/raw/acs2024_code_lists.xlsx, 257,505 bytes; sha256 in data/raw/manifest.json) |
+| Used for | Story part 4. The "Hispanic Origin and Race" sheet is parsed by `scripts/build-data.ts`, which finds the write-in "Tibetan" (code 4026) and the code ranges that enclose it ("Chinese" 4020-4039, "EAST ASIAN" 4010-4099, "ASIAN" 4000-4999). It also checks whether "Nepalese", "Bhutanese", "Sherpa" and "Himalayan" appear on the sheet. Results are in public/data/story.json. |
+
+## US Department of Health and Human Services, Office of Minority Health: "Asian American Health"
+
+| | |
+|---|---|
+| URL | https://minorityhealth.hhs.gov/asian-american-health |
+| Downloaded | 2026-12-09 (data/raw/doc_hhs_omh_asian_american_health.html) |
+| Used for | Two verbatim quotes in story part 5. The build fails if either quote is no longer found in the saved page. |
+
+## Office of Management and Budget: Revisions to Statistical Policy Directive No. 15 (SPD 15)
+
+| | |
+|---|---|
+| Citation | Office of Management and Budget, "Revisions to OMB's Statistical Policy Directive No. 15: Standards for Maintaining, Collecting, and Presenting Federal Data on Race and Ethnicity," Federal Register Vol. 89, No. 62 (March 29, 2024), pages 22182-22196, FR Doc. 2024-06469 |
+| URLs | https://www.federalregister.gov/d/2024-06469 (linked on the page); text saved from the GovInfo copy at https://www.govinfo.gov/content/pkg/FR-2024-03-29/html/2024-06469.htm |
+| Downloaded | 2026-12-09 (data/raw/doc_federal_register_2024-06469.htm) |
+| Used for | One verbatim quote in story part 5. The build checks that the quote is in the saved text. |

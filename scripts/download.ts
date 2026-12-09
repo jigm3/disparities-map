@@ -28,7 +28,7 @@ const ACS = 'https://api.census.gov/data/2024/acs/acs5' // ACS 5-year 2020–202
 const ACS_SF = 'https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF'
 const EHDP = 'https://raw.githubusercontent.com/nychealth/EHDP-data/production'
 
-type Kind = 'socrata-meta' | 'zip' | 'csv' | 'psv' | 'acs-sf' | 'geojson' | 'ehdp-columns' | 'json-array' | 'census-groups'
+type Kind = 'html' | 'xlsx' | 'socrata-meta' | 'zip' | 'csv' | 'psv' | 'acs-sf' | 'geojson' | 'ehdp-columns' | 'json-array' | 'census-groups'
 
 interface Source {
   file: string
@@ -93,6 +93,12 @@ const SOURCES: Source[] = [
       note: `ACS 5-year 2020–2024 table-based Summary File, ${name}; all geographies`,
     }),
   ),
+  {
+    file: 'acs2024_code_lists.xlsx',
+    url: 'https://www2.census.gov/programs-surveys/acs/tech_docs/code_lists/2024_ACS_Code_Lists.xlsx',
+    kind: 'xlsx',
+    note: 'US Census Bureau, 2024 ACS Code Lists (includes the race code list used to code write-in responses)',
+  },
   {
     file: 'acs2024_5yr_table_shells.txt',
     url: `${ACS_SF}/documentation/ACS20245YR_Table_Shells.txt`,
@@ -182,6 +188,20 @@ const SOURCES: Source[] = [
     }),
   ),
 
+  // ---------- Source documents quoted on the story page ----------
+  {
+    file: 'doc_hhs_omh_asian_american_health.html',
+    url: 'https://minorityhealth.hhs.gov/asian-american-health',
+    kind: 'html',
+    note: 'HHS Office of Minority Health, "Asian American Health" web page (quoted on the story page)',
+  },
+  {
+    file: 'doc_federal_register_2024-06469.htm',
+    url: 'https://www.govinfo.gov/content/pkg/FR-2024-03-29/html/2024-06469.htm',
+    kind: 'html',
+    note: 'OMB, "Revisions to OMB\'s Statistical Policy Directive No. 15", Federal Register Vol. 89 No. 62, March 29, 2024, FR Doc. 2024-06469 (GovInfo HTML)',
+  },
+
   // ---------- County Health Rankings & Roadmaps ----------
   {
     file: 'chr_analytic_data2025.csv',
@@ -212,6 +232,18 @@ function summarize(kind: Kind, text: string): { rows: number; columns: string[] 
     case 'socrata-meta': {
       const cols = JSON.parse(text).columns as { fieldName: string }[]
       return { rows: cols.length, columns: ['fieldName', 'name', 'description'] }
+    }
+    case 'html': {
+      // a source document saved for citation; "rows" = number of characters of visible text
+      const textOnly = text.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+      return { rows: textOnly.length, columns: [(text.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '').trim()] }
+    }
+    case 'xlsx': {
+      // count worksheets; rows are inspected in scripts/build-data.ts
+      const files = unzipSync(new Uint8Array(Buffer.from(text, 'latin1')))
+      const wb = new TextDecoder().decode(files['xl/workbook.xml'])
+      const sheets = [...wb.matchAll(/<sheet [^>]*name="([^"]+)"/g)].map((m) => m[1])
+      return { rows: sheets.length, columns: sheets }
     }
     case 'zip': {
       const names = Object.keys(unzipSync(new Uint8Array(Buffer.from(text, 'latin1'))))
@@ -282,7 +314,7 @@ async function main() {
     process.stdout.write(`↓ ${src.file} … `)
     try {
       const buf = await fetchWithRetry(src.url)
-      const text = buf.toString(src.kind === 'zip' ? 'latin1' : 'utf8')
+      const text = buf.toString(src.kind === 'zip' || src.kind === 'xlsx' ? 'latin1' : 'utf8')
       const { rows, columns } = summarize(src.kind, text)
       const isLarge = buf.length > LARGE_BYTES
       const rel = isLarge ? join('data', 'raw', 'large', src.file) : join('data', 'raw', src.file)

@@ -52,7 +52,7 @@ Use these sources. Record exact URLs and releases in `SOURCES.md`. If a source h
 - [x] **3. Compare two places.** Pick any two counties (search box with autocomplete), then see side-by-side bars for every measure with the gap called out in plain words ("Diabetes is 2.1× as common in X as in Y"). The wording is generated from the data, never hardcoded.
 - [x] **4. Scatter explorer.** Pick any two measures and plot every county as a dot, with a fitted line and the correlation coefficient shown. Hover links back to the map. Selected and compared counties are highlighted. Include one sentence noting that correlation isn't causation.
 - [x] **5. NYC neighborhood view.** NYC neighborhood map with the NYC measures that exist in the downloaded data. Default to a Queens-focused view with an easy reset to all five boroughs. Use the same design language as the national map.
-- [ ] **6. Story page: "Hidden in the Average."** A scrolling, data-driven story of 4–6 short sections:
+- [x] **6. Story page: "Hidden in the Average."** A scrolling, data-driven story of 4–6 short sections:
   1. Health varies enormously by place (one striking county comparison, chosen from the data).
   2. Within NYC, neighborhoods a few miles apart differ just as sharply.
   3. Most health datasets report one "Asian" category. Show how many distinct Asian origin groups ACS counts in Queens, using B02015 and B02018.

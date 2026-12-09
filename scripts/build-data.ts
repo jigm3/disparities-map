@@ -308,6 +308,73 @@ function buildNycShapes() {
   return { topo, ntaFeatures, uhfFeatures }
 }
 
+
+// ---------------------------------------------------------------------------
+// Minimal .xlsx reader (shared strings + one sheet), enough for the ACS code list
+// ---------------------------------------------------------------------------
+export function readXlsxSheet(file: string, sheetName: string): string[][] {
+  const files = unzipSync(new Uint8Array(readFileSync(join(RAW, file))))
+  const dec = (f: string) => new TextDecoder().decode(files[f])
+  const unesc = (x: string) =>
+    x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+  const shared = [...dec('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
+    unesc([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join('')),
+  )
+  const wb = dec('xl/workbook.xml')
+  const sheet = [...wb.matchAll(/<sheet [^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g)].find((m) => m[1].trim() === sheetName)
+  if (!sheet) throw new Error(`No sheet ${sheetName} in ${file}`)
+  const rels = dec('xl/_rels/workbook.xml.rels')
+  const target = [...rels.matchAll(/<Relationship [^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/g)].find((m) => m[1] === sheet[2])![2]
+  const xml = dec(`xl/${target.replace(/^\/?xl\//, '')}`)
+  return [...xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].map((row) =>
+    [...row[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map((c) => {
+      const attrs = c[1]
+      const body = c[2] ?? ''
+      const v = body.match(/<v>([\s\S]*?)<\/v>/)?.[1] ?? body.match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1] ?? ''
+      return /t="s"/.test(attrs) ? shared[Number(v)] : unesc(v)
+    }),
+  )
+}
+
+/** Visible text of a saved HTML page, whitespace collapsed. */
+export function htmlText(file: string): string {
+  return readRaw(file)
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#8217;|&rsquo;/g, '’')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+}
+
+export const STORY_QUOTES = [
+  {
+    id: 'omh-combined',
+    file: 'doc_hhs_omh_asian_american_health.html',
+    text: 'Federal data collection and reporting practices have often combined Asian American, Native Hawaiian, and Pacific Islander data.',
+    source: 'U.S. Department of Health and Human Services, Office of Minority Health, “Asian American Health”',
+    url: 'https://minorityhealth.hhs.gov/asian-american-health',
+  },
+  {
+    id: 'omh-granular',
+    file: 'doc_hhs_omh_asian_american_health.html',
+    text: 'can help reveal the unique health status and needs within the Asian American, Native Hawaiian, and Pacific Islander communities, which include dozens of distinct ethnic groups that speak over 100 different languages and dialects.',
+    lead: 'Collecting and reporting data by more granular groups',
+    source: 'U.S. Department of Health and Human Services, Office of Minority Health, “Asian American Health”',
+    url: 'https://minorityhealth.hhs.gov/asian-american-health',
+  },
+  {
+    id: 'omb-spd15',
+    file: 'doc_federal_register_2024-06469.htm',
+    text: 'require the collection of more detail beyond the minimum race and ethnicity reporting categories',
+    lead: 'In 2024 the Office of Management and Budget revised the federal race and ethnicity standard (SPD 15) to',
+    source: 'Office of Management and Budget, “Revisions to OMB’s Statistical Policy Directive No. 15,” Federal Register Vol. 89, No. 62 (March 29, 2024)',
+    url: 'https://www.federalregister.gov/d/2024-06469',
+  },
+]
+
 // ---------------------------------------------------------------------------
 // County table
 // ---------------------------------------------------------------------------
@@ -632,6 +699,51 @@ async function main() {
       B02018: pick(b02018, 'B02018', geo),
     })),
     queensTractCount: queensTracts.length,
+  })
+
+
+  // ---------------------------------------------------------------------------
+  // Story: what the Census code list says about "Tibetan", and verified quotes
+  // ---------------------------------------------------------------------------
+  const codeRows = readXlsxSheet('acs2024_code_lists.xlsx', 'Hispanic Origin and Race')
+    .map((r) => r.filter((c) => c !== '' && c !== undefined))
+    .filter((r) => r.length >= 2)
+    .map((r) => ({ label: String(r[0]).trim(), code: String(r[1]).trim() }))
+  const parseRange = (code: string) => {
+    const m = code.match(/^(\d+)(?:-(\d+))?$/)
+    return m ? [Number(m[1]), Number(m[2] ?? m[1])] : null
+  }
+  const find = (label: string) => codeRows.filter((r) => r.label.toLowerCase() === label.toLowerCase())
+  const tib = find('Tibetan')[0]
+  if (!tib) throw new Error('Tibetan not found in the ACS race code list')
+  const tibCode = Number(tib.code)
+  // enclosing ranges, most specific first
+  const enclosing = codeRows
+    .map((r) => ({ ...r, range: parseRange(r.code) }))
+    .filter((r) => r.range && r.range[0] !== r.range[1] && r.range[0] <= tibCode && tibCode <= r.range[1])
+    .sort((a, b) => a.range![1] - a.range![0] - (b.range![1] - b.range![0]))
+  const detailRange = enclosing[0]
+  const block = codeRows.filter((r) => {
+    const rg = parseRange(r.code)
+    return rg && rg[0] === rg[1] && rg[0] >= detailRange.range![0] && rg[0] <= detailRange.range![1]
+  })
+  const asianLabels = [...tableInfo('B02015').lines, ...tableInfo('B02018').lines].map((l) => l.label)
+  const quotes = STORY_QUOTES.map((q) => {
+    const found = htmlText(q.file).includes(q.text)
+    if (!found) throw new Error(`Quote ${q.id} not found in ${q.file}`)
+    return { ...q, verifiedIn: `data/raw/${q.file}` }
+  })
+  writeOut('story.json', {
+    codeList: {
+      source: 'US Census Bureau, 2024 ACS Code Lists, sheet “Hispanic Origin and Race”',
+      url: 'https://www2.census.gov/programs-surveys/acs/tech_docs/code_lists/2024_ACS_Code_Lists.xlsx',
+      tibetan: tib,
+      enclosing: enclosing.map((e) => ({ label: e.label, code: e.code })),
+      block,
+      present: Object.fromEntries(['Nepalese', 'Bhutanese', 'Sherpa', 'Tibetan', 'Himalayan'].map((k) => [k, find(k).length > 0])),
+    },
+    acsTablesMentionTibetan: asianLabels.some((l) => /tibet/i.test(l)),
+    quotes,
   })
 
   writeOut('report.json', report)

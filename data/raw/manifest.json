@@ -50,6 +50,27 @@
     "downloadedAt": "2026-12-09T00:02:12.868Z"
   },
   {
+    "file": "acs2024_code_lists.xlsx",
+    "path": "data/raw/acs2024_code_lists.xlsx",
+    "url": "https://www2.census.gov/programs-surveys/acs/tech_docs/code_lists/2024_ACS_Code_Lists.xlsx",
+    "note": "US Census Bureau, 2024 ACS Code Lists (includes the race code list used to code write-in responses)",
+    "bytes": 257505,
+    "sha256": "65ef0155d22446539423af204e3865d3b48b279c5a6daeb7a323c6d5766136bb",
+    "rows": 9,
+    "columns": [
+      "Table of Contents ",
+      "Ancestry",
+      "Field of Degree",
+      "Group Quarters",
+      "Hispanic Origin and Race",
+      "Industry",
+      "Language",
+      "Occupation",
+      "Place of Birth, Migration, Work"
+    ],
+    "downloadedAt": "2026-12-09T00:28:11.138Z"
+  },
+  {
     "file": "acsdt5y2024-b02015_extract.dat",
     "path": "data/raw/acsdt5y2024-b02015_extract.dat",
     "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b02015.dat",
@@ -1768,6 +1789,32 @@
       "Population CI high"
     ],
     "downloadedAt": "2026-12-09T00:02:25.786Z"
+  },
+  {
+    "file": "doc_federal_register_2024-06469.htm",
+    "path": "data/raw/doc_federal_register_2024-06469.htm",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2024-03-29/html/2024-06469.htm",
+    "note": "OMB, \"Revisions to OMB's Statistical Policy Directive No. 15\", Federal Register Vol. 89 No. 62, March 29, 2024, FR Doc. 2024-06469 (GovInfo HTML)",
+    "bytes": 101526,
+    "sha256": "8a0884baa9846cb0968459c142e9491ebca0deed3988776695eab06e5030b64c",
+    "rows": 95497,
+    "columns": [
+      "Federal Register, Volume 89 Issue 62 (Friday, March 29, 2024)"
+    ],
+    "downloadedAt": "2026-12-09T00:34:38.638Z"
+  },
+  {
+    "file": "doc_hhs_omh_asian_american_health.html",
+    "path": "data/raw/doc_hhs_omh_asian_american_health.html",
+    "url": "https://minorityhealth.hhs.gov/asian-american-health",
+    "note": "HHS Office of Minority Health, \"Asian American Health\" web page (quoted on the story page)",
+    "bytes": 185478,
+    "sha256": "e87cb7cc51d034e292384e16727aac8e3d436736b2be53ba2a9070f157420d0b",
+    "rows": 16386,
+    "columns": [
+      "Asian American Health | Office of Minority Health"
+    ],
+    "downloadedAt": "2026-12-09T00:29:23.077Z"
   },
   {
     "file": "nyc_ehdp_geolookup.csv",

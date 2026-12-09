@@ -49,3 +49,22 @@
 - `npm run build` → `✓ built`
 - Screenshots: screenshots/task5/nyc-queens-desktop.png, nyc-queens-phone.png, nyc-all-uhf-desktop.png, nyc-all-uhf-phone.png
 - Fixes from the screenshots: the other boroughs competed with Queens (now faded to 28%); the segmented labels overflowed at 390 px (shorter labels, flexible buttons).
+
+## Task 6: Story page "Hidden in the Average" (done)
+
+- Story page (`?view=story`), 5 parts, every number computed at load from public/data files:
+  1. Life expectancy among the 610 counties with at least 100,000 residents: Fairfax, VA 84.5 vs Navajo, AZ 67.1 (CHR 2025), with a locator map.
+  2. The NYC NTA pair within 3 miles with the largest diabetes ratio: Chinatown-Two Bridges 17.7% vs Financial District-Battery Park City 4.3% (CDC PLACES, about 0.9 miles apart).
+  3. Queens Asian groups from ACS B02015 (27 named groups in 4 regions; 25 with residents in Queens), bars with ± margins of error, plus the B02018 total.
+  4. "Tibetan" is not a line in B02015 or B02018. In the Census Bureau's 2024 ACS Code Lists it is write-in code 4026, inside "Chinese" (4020-4039). The build reads this from the saved xlsx. No health claims are made about Tibetan or Himalayan communities.
+  5. Three verbatim quotes (HHS Office of Minority Health; OMB SPD 15 in the Federal Register). The build fails if a quote is not in the saved page.
+- SOURCES.md: added the ACS Code Lists, HHS OMH page and Federal Register notice. New tests check the quotes, the code-list finding and the absence of a Tibetan line.
+- `npm test` → `Test Files 3 passed (3) · Tests 66 passed (66)`
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/task6/story-desktop.png (1440 wide, full page), screenshots/task6/story-phone.png (390 wide, full page)
+- Fixes from the screenshots:
+  - The phone page was 478 px wide because the Queens bar values ran past the column. Bars are now scaled to leave room for the label.
+  - Fixed a missing space ("4regions").
+  - Fixed the code-list region casing ("East Asian").
+  - Dropped an unsourced "90%" from the margin-of-error note.
+  - The full-page script now scrolls first so the fade-in sections render.

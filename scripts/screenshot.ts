@@ -73,6 +73,17 @@ async function main() {
         await page.waitForSelector('[data-ready="true"], .error-state', { timeout: 15000 }).catch(() => {})
         await page.waitForTimeout(900) // let transitions finish
         if (shot.act) await shot.act(page)
+        if (shot.fullPage) {
+          // scroll through so scroll-triggered sections reveal, then return to top
+          await page.evaluate(async () => {
+            for (let y = 0; y < document.body.scrollHeight; y += 400) {
+              window.scrollTo(0, y)
+              await new Promise((r) => setTimeout(r, 60))
+            }
+            window.scrollTo(0, 0)
+          })
+          await page.waitForTimeout(700)
+        }
         const file = join(out, `${shot.name}-${vp.label}.png`)
         await page.screenshot({ path: file, fullPage: shot.fullPage ?? false })
         written.push(file.replace(process.cwd() + '/', ''))

@@ -149,3 +149,33 @@ describe('spot check: 6 counties match the raw files exactly', () => {
     expect(row.values[idx('lifeexp')]).toBe(le === '' ? null : Math.round(10 * Number(le)) / 10)
   })
 })
+
+describe('story facts come from saved documents', () => {
+  const story = pub('story.json')
+  it('every quote appears verbatim in its saved source page', () => {
+    const squash = (s: string) =>
+      s
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;|&#160;/g, ' ')
+        .replace(/[’‘]/g, "'")
+        .replace(/\s+/g, ' ')
+    for (const q of story.quotes) {
+      const page = squash(raw(q.file))
+      expect(page, q.id).toContain(squash(q.text))
+    }
+  })
+  it('Tibetan code and its enclosing range are read from the code list', () => {
+    expect(story.codeList.tibetan.label).toBe('Tibetan')
+    expect(story.codeList.block.map((r: { label: string }) => r.label)).toContain('Tibetan')
+    const [lo, hi] = story.codeList.enclosing[0].code.split('-').map(Number)
+    const code = Number(story.codeList.tibetan.code)
+    expect(code).toBeGreaterThanOrEqual(lo)
+    expect(code).toBeLessThanOrEqual(hi)
+  })
+  it('ACS Asian group tables have no Tibetan line', () => {
+    const asian = pub('asian-groups.json')
+    const labels = [...asian.tables.B02015.lines, ...asian.tables.B02018.lines].map((l: { label: string }) => l.label)
+    expect(labels.some((l: string) => /tibet/i.test(l))).toBe(false)
+    expect(story.acsTablesMentionTibetan).toBe(false)
+  })
+})
