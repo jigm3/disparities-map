@@ -252,3 +252,10 @@ Fixes:
 - Tests (+2): every file index.html starts downloading exists, and every file loaded through data.ts is on that list.
 - `npm test` → `Tests 76 passed (76)`
 - `npm run build` → `✓ built`
+
+## Wrap-up (2026-12-09)
+
+- README lists the stretch features (state view, PNG export, Queens tracts, tour) and the audit and check scripts.
+- `npm run lint` (oxlint): 0 errors. Fixed one real warning: the map's Highest/Lowest lists were a component defined inside render, so they remounted every time. Now a module-level `RankList`; checked that California's lists render and that clicking pins the county. The 7 warnings left are style-level: fast-refresh export rules, setState in effects.
+- `npm test` → `Tests 76 passed (76)`
+- `npm run build` → `✓ built`

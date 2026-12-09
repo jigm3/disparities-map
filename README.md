@@ -8,11 +8,11 @@ An interactive look at health differences across US counties and New York City n
 
 | View | What it does |
 |---|---|
-| **Map** | Every US county colored by one of 12 measures. Measures include CDC PLACES estimates (diabetes, obesity, depression, high blood pressure, smoking, uninsured adults 18–64, annual checkup, frequent mental distress), Census poverty, income and insurance, and life expectancy. Color by value (quantiles) or by difference from the US. Zoom to a state, search or tap a county to pin it. |
-| **Compare** | Two counties side by side on every measure, with the US value marked. |
+| **Map** | Every US county colored by one of 12 measures. Measures include CDC PLACES estimates (diabetes, obesity, depression, high blood pressure, smoking, uninsured adults 18–64, annual checkup, frequent mental distress), Census poverty, income and insurance, and life expectancy. Color by value (quantiles) or by difference from the US. Zoom to a state, search or tap a county to pin it. Switch to states (adult-population-weighted for the PLACES measures; method on the About page). Download the current map as a PNG with title, legend and source line. |
+| **Compare** | Two counties side by side on every measure, with the US value marked. Downloadable as a PNG. |
 | **Explore** | A scatter plot of any two measures across counties, with a trend line, its correlation, and a locator map. |
-| **NYC** | Queens and all five boroughs by neighborhood, at two levels. 262 Neighborhood Tabulation Areas use CDC PLACES census-tract estimates aggregated by this project. 42 United Hospital Fund areas use the NYC Community Health Survey. |
-| **Story** | *Hidden in the Average*: a short data story. It goes from county gaps to neighborhood gaps to the Asian groups the Census Bureau counts in Queens, and asks whether "Tibetan" is one of them. |
+| **NYC** | Queens and all five boroughs by neighborhood, at two levels. 262 Neighborhood Tabulation Areas use CDC PLACES census-tract estimates aggregated by this project. 42 United Hospital Fund areas use the NYC Community Health Survey. A third level shows the 724 Queens census tracts directly from CDC PLACES. |
+| **Story** | *Hidden in the Average*: a short data story. It goes from county gaps to neighborhood gaps to the Asian groups the Census Bureau counts in Queens, and asks whether "Tibetan" is one of them. A 1-minute tour (button on the map and story) steps through its key comparisons on the live map. |
 | **About** | CDC's definition of each measure, how PLACES estimates are modeled and their limits, missing data, data years and full citations. |
 
 Every view's state is kept in the URL (for example `?view=compare&a=28049&b=08097`), so any view can be shared as a link.
@@ -43,6 +43,8 @@ Other commands:
 | `npm run download` | Re-download every raw source into `data/raw/` and update `data/raw/manifest.json` |
 | `npm run build-data` | Rebuild `public/data/*.json` from `data/raw/` |
 | `npm run screenshot -- --out=screenshots/x` | Capture every view at 1440×900 and 390×844 with Playwright. Set `CHROME_PATH` to a Chrome or Chromium binary. |
+| `node scripts/audit.mjs` | Performance self-audit after `npm run build`: first paint, time until the charts are drawn, bytes per page on a throttled phone and on desktop, bundle and data file sizes. Writes `AUDIT.md`. |
+| `node scripts/check-tour.mjs`, `node scripts/check-export.mjs` | Walk the tour and click every PNG download (needs `npx vite preview --port 4173` running). |
 
 The processed data in `public/data/` is committed, so `npm run dev` and `npm run build` work without downloading anything. Raw files over 25 MB are not committed. `npm run download` re-creates them in `data/raw/large/`.
 

@@ -275,6 +275,24 @@ function StatesDetails({ data, mi, onPick }: { data: CountyData; mi: number; onP
   )
 }
 
+function RankList({ items, title, mi, unit, onPick }: { items: County[]; title: string; mi: number; unit: Measure['unit']; onPick: (id: string) => void }) {
+  return (
+    <div className="rank-list">
+      <h3>{title}</h3>
+      <ol>
+        {items.map((c) => (
+          <li key={c.id}>
+            <button type="button" className="link-button" onClick={() => onPick(c.id)}>
+              {c.name}, {c.state}
+            </button>
+            <span className="num">{fmt(c.values[mi], unit)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 function UsDetails({ data, mi, focusState, onPick }: { data: CountyData; mi: number; focusState: string | null; onPick: (id: string) => void }) {
   const m = data.measures[mi]
   // Zoomed to a state: the lists rank that state's counties
@@ -284,21 +302,6 @@ function UsDetails({ data, mi, focusState, onPick }: { data: CountyData; mi: num
   const n = Math.min(5, Math.floor(ranked.length / 2))
   const top = ranked.slice(0, n)
   const bottom = ranked.slice(ranked.length - n).reverse()
-  const List = ({ items, title }: { items: County[]; title: string }) => (
-    <div className="rank-list">
-      <h3>{title}</h3>
-      <ol>
-        {items.map((c) => (
-          <li key={c.id}>
-            <button type="button" className="link-button" onClick={() => onPick(c.id)}>
-              {c.name}, {c.state}
-            </button>
-            <span className="num">{fmt(c.values[mi], m.unit)}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
   return (
     <div>
       <p className="details-kicker">United States</p>
@@ -314,8 +317,8 @@ function UsDetails({ data, mi, focusState, onPick }: { data: CountyData; mi: num
         </p>
       ) : (
         <>
-          <List items={top} title={stateName ? `Highest in ${stateName}` : 'Highest'} />
-          <List items={bottom} title={stateName ? `Lowest in ${stateName}` : 'Lowest'} />
+          <RankList items={top} title={stateName ? `Highest in ${stateName}` : 'Highest'} mi={mi} unit={m.unit} onPick={onPick} />
+          <RankList items={bottom} title={stateName ? `Lowest in ${stateName}` : 'Lowest'} mi={mi} unit={m.unit} onPick={onPick} />
         </>
       )}
     </div>
