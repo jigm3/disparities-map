@@ -1,0 +1,57 @@
+# Sources
+
+Every dataset used by this project. Raw files are in `data/raw/`. Files over 25 MB are in `data/raw/large/`, which is gitignored; re-create them with `npm run download`. `data/raw/manifest.json` records each file's exact URL, byte size, SHA-256, row count and columns.
+
+All files were downloaded on **2026-12-09 (UTC)** by `scripts/download.ts`.
+
+## CDC PLACES: Local Data for Better Health, 2025 release
+
+| | |
+|---|---|
+| Publisher | Centers for Disease Control and Prevention (CDC), Division of Population Health |
+| Release | 2025 release (data.cdc.gov last updated 2025-12-04). Most measures are model-based estimates from 2023 BRFSS. A few (for example `sleep`, `dental`, `colon_screen`) use 2022. The year is stated in each column description. |
+| County data | "PLACES: County Data (GIS Friendly Format), 2025 release". Dataset `i46a-9kgh`: https://data.cdc.gov/d/i46a-9kgh. API export used: `https://data.cdc.gov/resource/i46a-9kgh.csv?$limit=10000&$order=countyfips` → `places_county_2025.csv` (3,143 counties) |
+| Tract data | "PLACES: Census Tract Data (GIS Friendly Format), 2025 release". Dataset `yjkw-uj5s`: https://data.cdc.gov/d/yjkw-uj5s. Filtered to the five NYC counties (36005, 36047, 36061, 36081, 36085) → `places_tract_2025_nyc.csv` (2,231 tracts) |
+| Measures used (CDC column → CDC definition) | `diabetes` diagnosed diabetes among adults · `obesity` obesity among adults · `depression` depression among adults · `bphigh` high blood pressure among adults · `csmoking` current cigarette smoking among adults · `access2` current lack of health insurance among adults aged 18–64 years · `checkup` routine checkup within the past year among adults · `mhlth` frequent mental distress among adults. Each one has `_crudeprev` and `_adjprev` (age-adjusted) columns with 95% CIs. |
+
+## US Census Bureau: American Community Survey 5-year estimates, 2020–2024
+
+| | |
+|---|---|
+| Publisher | US Census Bureau |
+| Release | ACS 2020–2024 5-year, the latest 5-year vintage on api.census.gov when downloaded. Summary File posted 2026-01-29. |
+| Source used | ACS table-based Summary File (keyless bulk download): https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/. The api.census.gov data queries required an API key, so they were not used (see `BLOCKERS.md`). |
+| Tables | `B02015` Asian alone by selected groups · `B02018` Asian alone or in any combination by selected groups · `B17001` poverty status in the past 12 months (poverty rate = `B17001_E002 / B17001_E001`) · `B19013` median household income in the past 12 months (2024 inflation-adjusted dollars) · `B27001` health insurance coverage status by sex by age (uninsured share = sum of the "No health insurance coverage" lines / `B27001_E001`) |
+| Files | `data/raw/large/acsdt5y2024-<table>.dat`: full, all geographies, gitignored (except B19013, which is under 25 MB). `data/raw/acsdt5y2024-<table>_extract.dat`: committed. Holds the US, 52 state-level rows, all 3,222 counties, and all 2,327 NYC census tracts. Pipe-delimited, keyed by `GEO_ID`. |
+| Labels | `acs2024_5yr_table_shells.txt`: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/ACS20245YR_Table_Shells.txt. `acs2024_b02015_variables.json` and `acs2024_b02018_variables.json`: https://api.census.gov/data/2024/acs/acs5/groups/B02015.json and …/B02018.json. These metadata endpoints need no key. |
+
+## NYC Department of Health and Mental Hygiene: Environment & Health Data Portal (EHDP)
+
+| | |
+|---|---|
+| Publisher | NYC Department of Health and Mental Hygiene (DOHMH). Data published in the department's official repository https://github.com/nychealth/EHDP-data, `production` branch, commit `b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534`. The portal is https://a816-dohbesp.nyc.gov/IndicatorPublic/ |
+| Indicators | `2169` Diabetes (adults) · `2063` Obesity (adults) · `2019` Cigarette smoking (adults) · `2132` Health insurance (adults) · `2232` Self-reported health · `2322` Premature mortality · `103` Neighborhood poverty. Each is `indicators/data/<id>.json`. The survey measures come from the NYC Community Health Survey (CHS) and are published by UHF42/UHF34 neighborhood, borough and citywide. Poverty (from ACS) is also published by NTA2020. |
+| Metadata | `indicators/metadata/metadata.json` (definitions, sources) and `indicators/metadata/TimePeriods.json` |
+| Geography | `geography/UHF42.geojson` (42 United Hospital Fund neighborhoods) and `geography/GeoLookup.csv` |
+
+## NYC Department of City Planning (via NYC Open Data)
+
+| | |
+|---|---|
+| NTA boundaries | "2020 Neighborhood Tabulation Areas (NTAs)", dataset `9nt8-h7nd` (updated 2026-11-02): https://data.cityofnewyork.us/d/9nt8-h7nd → `nyc_nta2020.geojson` (262 NTAs) |
+| Tract → NTA | "2020 Census Tracts to 2020 NTAs and CDTAs Equivalency", dataset `hm78-6dwm`: https://data.cityofnewyork.us/d/hm78-6dwm → `nyc_tract2020_to_nta2020.csv` (2,327 tracts) |
+
+## County Health Rankings & Roadmaps
+
+| | |
+|---|---|
+| Publisher | University of Wisconsin Population Health Institute, County Health Rankings & Roadmaps |
+| Release | 2025 analytic data (no 2026 file was available at the same URL pattern) |
+| URL | https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025.csv → `chr_analytic_data2025.csv` |
+| Notes | Row 2 of the CSV holds variable codes (`v001_rawvalue`, …), not data. The manifest's 3,205 "rows" includes that code row. Life expectancy is the `Life Expectancy raw value` column (code `v147`). |
+
+## County and state shapes
+
+| | |
+|---|---|
+| Package | `us-atlas` v3.0.1 (npm), `counties-10m.json` and `states-10m.json`, derived from the US Census Bureau 2017 cartographic boundary files (1:10,000,000). https://github.com/topojson/us-atlas |

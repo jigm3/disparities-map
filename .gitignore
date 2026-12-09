@@ -1,3 +1,13 @@
 node_modules/
 dist/
+dist-ssr/
 .DS_Store
+*.local
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea
+# raw data files larger than 25 MB (see scripts/download.ts, which writes this list)
+data/raw/large/
+test-results/
+playwright-report/

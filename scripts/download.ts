@@ -1,0 +1,313 @@
+/**
+ * Task 0: download every raw dataset this project uses into data/raw/.
+ *
+ * Run with:  npm run download
+ *
+ * - Files <= 25 MB are written to data/raw/ (committed).
+ * - Files  > 25 MB are written to data/raw/large/ (gitignored).
+ * - Each download is attempted at most twice (overnight rule 2). Failures are
+ *   reported and the script carries on with the next file.
+ * - data/raw/manifest.json records URL, size, sha256, row count, columns and
+ *   the download time for every file, so later steps can cite exact sources.
+ *
+ * Node's built-in fetch only honours HTTPS_PROXY when NODE_USE_ENV_PROXY=1,
+ * which the npm script sets.
+ */
+import { createHash } from 'node:crypto'
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { csvParse } from 'd3-dsv'
+
+const RAW = join(process.cwd(), 'data', 'raw')
+const LARGE = join(RAW, 'large')
+const LARGE_BYTES = 25 * 1024 * 1024
+
+const NYC_COUNTIES = ['005', '047', '061', '081', '085'] // Bronx, Kings, New York, Queens, Richmond
+const ACS = 'https://api.census.gov/data/2024/acs/acs5' // ACS 5-year 2020–2024 (metadata endpoints need no key)
+const ACS_SF = 'https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF'
+const EHDP = 'https://raw.githubusercontent.com/nychealth/EHDP-data/production'
+
+type Kind = 'csv' | 'psv' | 'acs-sf' | 'geojson' | 'ehdp-columns' | 'json-array' | 'census-groups'
+
+interface Source {
+  file: string
+  url: string
+  kind: Kind
+  note: string
+}
+
+const enc = encodeURIComponent
+
+// GEO_IDs kept in the committed ACS extracts
+const ACS_KEEP = new RegExp(
+  `^(0100000US\\||0400000US\\d{2}\\||0500000US\\d{5}\\||1400000US36(${NYC_COUNTIES.join('|')})\\d{6}\\|)`,
+)
+
+const SOURCES: Source[] = [
+  // ---------- CDC PLACES, 2025 release ----------
+  {
+    file: 'places_county_2025.csv',
+    url: `https://data.cdc.gov/resource/i46a-9kgh.csv?$limit=10000&$order=countyfips`,
+    kind: 'csv',
+    note: 'CDC PLACES: County Data (GIS Friendly Format), 2025 release (dataset i46a-9kgh)',
+  },
+  {
+    file: 'places_tract_2025_nyc.csv',
+    url:
+      `https://data.cdc.gov/resource/yjkw-uj5s.csv?$limit=10000&$order=tractfips&$where=` +
+      enc(`stateabbr='NY' AND countyfips in(${NYC_COUNTIES.map((c) => `'36${c}'`).join(',')})`),
+    kind: 'csv',
+    note: 'CDC PLACES: Census Tract Data (GIS Friendly Format), 2025 release (dataset yjkw-uj5s), NYC five counties only',
+  },
+
+  // ---------- US Census Bureau, ACS 5-year 2020–2024 ----------
+  // api.census.gov now redirects every data query without a key to missing_key.html
+  // (see BLOCKERS.md), so we use the Census Bureau's keyless table-based Summary File.
+  ...(
+    [
+      ['b02015', 'B02015 Asian alone by selected groups'],
+      ['b02018', 'B02018 Asian alone or in any combination by selected groups'],
+      ['b17001', 'B17001 poverty status in the past 12 months (poverty rate = 002/001)'],
+      ['b19013', 'B19013 median household income (2024 dollars)'],
+      ['b27001', 'B27001 health insurance coverage status (uninsured = sum of "No health insurance coverage" lines / 001)'],
+    ] as const
+  ).map(
+    ([t, name]): Source => ({
+      file: `acsdt5y2024-${t}.dat`,
+      url: `${ACS_SF}/data/5YRData/acsdt5y2024-${t}.dat`,
+      kind: 'acs-sf',
+      note: `ACS 5-year 2020–2024 table-based Summary File, ${name}; all geographies`,
+    }),
+  ),
+  {
+    file: 'acs2024_5yr_table_shells.txt',
+    url: `${ACS_SF}/documentation/ACS20245YR_Table_Shells.txt`,
+    kind: 'psv',
+    note: 'ACS 5-year 2020–2024 table shells: labels for every Summary File column',
+  },
+  {
+    file: 'acs2024_b02015_variables.json',
+    url: `${ACS}/groups/B02015.json`,
+    kind: 'census-groups',
+    note: 'ACS 5-year 2020–2024 variable labels for table B02015',
+  },
+  {
+    file: 'acs2024_b02018_variables.json',
+    url: `${ACS}/groups/B02018.json`,
+    kind: 'census-groups',
+    note: 'ACS 5-year 2020–2024 variable labels for table B02018',
+  },
+
+  // ---------- NYC Health Department: Environment & Health Data Portal (EHDP) ----------
+  ...(
+    [
+      [2169, 'Diabetes (adults)'],
+      [2063, 'Obesity (adults)'],
+      [2019, 'Cigarette smoking (adults)'],
+      [2132, 'Health insurance (adults)'],
+      [2232, 'Self-reported health'],
+      [2322, 'Premature mortality'],
+      [103, 'Neighborhood poverty'],
+    ] as const
+  ).map(
+    ([id, name]): Source => ({
+      file: `nyc_ehdp_indicator_${id}.json`,
+      url: `${EHDP}/indicators/data/${id}.json`,
+      kind: 'ehdp-columns',
+      note: `NYC DOHMH Environment & Health Data Portal indicator ${id}: ${name}`,
+    }),
+  ),
+  {
+    file: 'nyc_ehdp_metadata.json',
+    url: `${EHDP}/indicators/metadata/metadata.json`,
+    kind: 'json-array',
+    note: 'NYC DOHMH EHDP indicator and measure metadata (names, definitions, sources)',
+  },
+  {
+    file: 'nyc_ehdp_timeperiods.json',
+    url: `${EHDP}/indicators/metadata/TimePeriods.json`,
+    kind: 'json-array',
+    note: 'NYC DOHMH EHDP time period lookup (TimePeriodID to label)',
+  },
+  {
+    file: 'nyc_ehdp_uhf42.geojson',
+    url: `${EHDP}/geography/UHF42.geojson`,
+    kind: 'geojson',
+    note: 'NYC DOHMH United Hospital Fund (UHF42) neighborhood boundaries',
+  },
+  {
+    file: 'nyc_ehdp_geolookup.csv',
+    url: `${EHDP}/geography/GeoLookup.csv`,
+    kind: 'csv',
+    note: 'NYC DOHMH EHDP geography lookup (GeoType, GeoID, names, borough)',
+  },
+
+  // ---------- NYC Open Data (Department of City Planning) ----------
+  {
+    file: 'nyc_nta2020.geojson',
+    url: `https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000`,
+    kind: 'geojson',
+    note: 'NYC DCP 2020 Neighborhood Tabulation Areas (NTAs), dataset 9nt8-h7nd',
+  },
+  {
+    file: 'nyc_tract2020_to_nta2020.csv',
+    url: `https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=10000`,
+    kind: 'csv',
+    note: 'NYC DCP 2020 Census Tracts to 2020 NTAs and CDTAs Equivalency, dataset hm78-6dwm',
+  },
+
+  // ---------- County Health Rankings & Roadmaps ----------
+  {
+    file: 'chr_analytic_data2025.csv',
+    url: 'https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025.csv',
+    kind: 'csv',
+    note: 'County Health Rankings & Roadmaps 2025 analytic data (CSV); includes Life Expectancy',
+  },
+]
+
+interface ManifestEntry {
+  file: string
+  path: string
+  url: string
+  note: string
+  bytes: number
+  sha256: string
+  rows: number
+  columns: string[]
+  downloadedAt: string
+}
+
+function summarize(kind: Kind, text: string): { rows: number; columns: string[] } {
+  switch (kind) {
+    case 'csv': {
+      const rows = csvParse(text)
+      return { rows: rows.length, columns: rows.columns }
+    }
+    case 'psv':
+    case 'acs-sf': {
+      // pipe-delimited, header on line 1
+      const lines = text.split('\n').filter((l) => l.trim() !== '')
+      return { rows: lines.length - 1, columns: lines[0].split('|') }
+    }
+    case 'census-groups': {
+      const v = JSON.parse(text).variables as Record<string, unknown>
+      return { rows: Object.keys(v).length, columns: ['variable', 'label', 'concept'] }
+    }
+    case 'geojson': {
+      const g = JSON.parse(text)
+      return { rows: g.features.length, columns: Object.keys(g.features[0]?.properties ?? {}) }
+    }
+    case 'ehdp-columns': {
+      // EHDP stores parallel arrays: { MeasureID: [...], GeoID: [...], ... }
+      const o = JSON.parse(text) as Record<string, unknown[]>
+      const cols = Object.keys(o)
+      return { rows: o[cols[0]].length, columns: cols }
+    }
+    case 'json-array': {
+      const a = JSON.parse(text) as Record<string, unknown>[]
+      return { rows: a.length, columns: Object.keys(a[0] ?? {}) }
+    }
+  }
+}
+
+async function fetchWithRetry(url: string): Promise<Buffer> {
+  let lastErr: unknown
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(180_000) })
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`)
+      return Buffer.from(await res.arrayBuffer())
+    } catch (err) {
+      lastErr = err
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 3000))
+    }
+  }
+  throw lastErr
+}
+
+function fmtBytes(n: number): string {
+  if (n >= 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)} MB`
+  if (n >= 1024) return `${(n / 1024).toFixed(0)} KB`
+  return `${n} B`
+}
+
+async function main() {
+  mkdirSync(LARGE, { recursive: true })
+  const manifestPath = join(RAW, 'manifest.json')
+  const previous: ManifestEntry[] = existsSync(manifestPath)
+    ? JSON.parse(readFileSync(manifestPath, 'utf8'))
+    : []
+  const manifest = new Map(previous.map((e) => [e.file, e]))
+  const failures: { file: string; url: string; error: string }[] = []
+
+  // Optional: `npm run download -- b02015 places` re-fetches only files whose name contains one of the words.
+  const only = process.argv.slice(2)
+  const selected = only.length ? SOURCES.filter((s) => only.some((w) => s.file.includes(w))) : SOURCES
+
+  for (const src of selected) {
+    process.stdout.write(`↓ ${src.file} … `)
+    try {
+      const buf = await fetchWithRetry(src.url)
+      const text = buf.toString('utf8')
+      const { rows, columns } = summarize(src.kind, text)
+      const isLarge = buf.length > LARGE_BYTES
+      const rel = isLarge ? join('data', 'raw', 'large', src.file) : join('data', 'raw', src.file)
+      writeFileSync(join(process.cwd(), rel), buf)
+      manifest.set(src.file, {
+        file: src.file,
+        path: rel,
+        url: src.url,
+        note: src.note,
+        bytes: buf.length,
+        sha256: createHash('sha256').update(buf).digest('hex'),
+        rows,
+        columns,
+        downloadedAt: new Date().toISOString(),
+      })
+      console.log(`${fmtBytes(buf.length)}, ${rows} rows${isLarge ? ' (large, gitignored)' : ''}`)
+
+      if (src.kind === 'acs-sf') {
+        // Committed extract: only the geographies this project uses, so the
+        // pipeline runs on a fresh clone without the large files.
+        const lines = text.split('\n')
+        const keep = [lines[0], ...lines.slice(1).filter((l) => ACS_KEEP.test(l))]
+        const extract = Buffer.from(keep.join('\n') + '\n', 'utf8')
+        const exFile = src.file.replace('.dat', '_extract.dat')
+        const exRel = join('data', 'raw', exFile)
+        writeFileSync(join(process.cwd(), exRel), extract)
+        manifest.set(exFile, {
+          file: exFile,
+          path: exRel,
+          url: src.url,
+          note: `${src.note}. Extract of ${src.file}: rows whose GEO_ID is the US (0100000US), a state (0400000US..), a county (0500000US.....) or an NYC census tract (1400000US36005/047/061/081/085...)`,
+          bytes: extract.length,
+          sha256: createHash('sha256').update(extract).digest('hex'),
+          rows: keep.length - 1,
+          columns: lines[0].split('|'),
+          downloadedAt: new Date().toISOString(),
+        })
+        console.log(`  → ${exFile}: ${fmtBytes(extract.length)}, ${keep.length - 1} rows`)
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      failures.push({ file: src.file, url: src.url, error: msg })
+      console.log(`FAILED: ${msg}`)
+    }
+  }
+
+  const entries = [...manifest.values()].sort((a, b) => a.file.localeCompare(b.file))
+  writeFileSync(manifestPath, JSON.stringify(entries, null, 2) + '\n')
+
+  console.log('\n| File | Size | Rows | First columns |')
+  console.log('|---|---:|---:|---|')
+  for (const e of entries) {
+    console.log(`| ${e.file} | ${fmtBytes(e.bytes)} | ${e.rows.toLocaleString('en-US')} | ${e.columns.slice(0, 5).join(', ')} |`)
+  }
+  if (failures.length) {
+    console.log('\nFailures:')
+    for (const f of failures) console.log(`- ${f.file}: ${f.error} (${f.url})`)
+    process.exitCode = 1
+  }
+}
+
+main()
