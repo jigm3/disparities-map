@@ -1,10 +1,12 @@
-# Builds the site and publishes it to GitHub Pages on every push to main.
+# Builds the site and publishes it to GitHub Pages on every push to main or overnight.
 # One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Deploying from overnight also needs that branch allowed in Settings → Environments → github-pages →
+# Deployment branches and tags (by default only the default branch may deploy to Pages).
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, overnight]
   workflow_dispatch:
 
 permissions:

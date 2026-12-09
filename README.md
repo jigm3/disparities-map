@@ -50,7 +50,7 @@ The processed data in `public/data/` is committed, so `npm run dev` and `npm run
 
 ## Deploying
 
-`.github/workflows/deploy.yml` tests, builds and publishes the site to GitHub Pages on every push to `main`. Turn it on once under **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site is then served at `https://<user>.github.io/disparities-map/`. For a custom domain or a renamed repository, set `BASE_PATH` (see `vite.config.ts`).
+`.github/workflows/deploy.yml` tests, builds and publishes the site to GitHub Pages on every push to `main` or `overnight`. Turn it on once under **Settings → Pages → Build and deployment → Source: GitHub Actions**. To deploy from `overnight`, also add that branch under **Settings → Environments → github-pages → Deployment branches and tags**, because by default only the default branch may deploy to Pages. The site is then served at `https://<user>.github.io/disparities-map/`. For a custom domain or a renamed repository, set `BASE_PATH` (see `vite.config.ts`).
 
 ## Data sources
 

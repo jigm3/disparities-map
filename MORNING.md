@@ -23,7 +23,7 @@ Everything is on the `overnight` branch (pushed). `main` is untouched. PROGRESS.
 
 ## Not done or partial (why)
 
-- **The deploy workflow has never run.** It only runs on `main`, which I may not push to. It passed a local fresh-clone simulation of the same steps. The first real run happens after you merge (see the commands below).
+- **The deploy workflow has not deployed yet.** It runs on pushes to `main` or `overnight`, and it passed a local fresh-clone simulation of the same steps. Before it can publish, Pages has to be switched on, and `overnight` has to be allowed to deploy (see the commands below).
 - **NYC Neighborhood Health Atlas: skipped.** It is a Tableau view with no downloadable file. The NYC Health Department's own survey measures come from its EHDP repository instead, at UHF42 level.
 - **Life expectancy has no data years on screen.** The County Health Rankings 2025 file doesn't state them, so it is labelled "2025 release" rather than guessed.
 - **The CDC definitions on the About page can't be checked automatically.** cdc.gov refused the download script, so unlike the story's OMH/OMB quotes, there is no saved copy to check them against at build time. They are short verbatim fragments with links; spot-check two or three.
@@ -96,9 +96,10 @@ npm run build && node scripts/audit.mjs
 ```
 
 To publish:
-1. Merge `overnight` into `main`, either through a pull request on GitHub or locally with the commands below.
-2. Turn on Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. The workflow then deploys to `https://<your-user>.github.io/disparities-map/`.
+1. Turn on Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. **To publish from `overnight` now:** add `overnight` under **Settings → Environments → github-pages → Deployment branches and tags**. By default only the default branch may deploy. Then re-run the latest "Deploy to GitHub Pages" run in the Actions tab, or push to `overnight` again.
+3. **Or to publish from `main`:** merge `overnight` into `main`, either through a pull request on GitHub or locally with the commands below.
+4. Either way, the site is served at `https://<your-user>.github.io/disparities-map/`.
 
 ```bash
 git checkout main
