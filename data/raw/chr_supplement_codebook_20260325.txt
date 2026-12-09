@@ -1,0 +1,224 @@
+Analytic Dataset Codebook:
+Supplemental Data Release (March 25, 2026)
+This analytic dataset provides updated county-, state-, and national-level data released after the 2025
+Annual Data Release. It includes measure values, numerators, denominators, and confidence intervals
+(where available) and corresponds to the 2025 Health Snapshot updates dated March 25, 2026. The CSV
+and SAS file is available at:https://www.countyhealthrankings.org/explore-health-rankings/rankings-
+data-documentation
+Data Availability
+Data for Connecticut counties and planning regions were not updated in the Health Snapshots for the
+Supplemental Data Releases. Where available, updated data for Connecticut jurisdictions are provided in
+this corresponding dataset. These data may be reported for either planning regions or counties,
+depending on the measure data source. To access the most recent data for Connecticut geographies not
+included in this dataset, please refer to the 2025 Annual Data Release.
+Living Wage (170) data are excluded from the downloadable files. These data are produced by the Living
+Wage Institute, Inc. and are available on their website.
+Identifiers
+Six variables identify the geographic unit and the supplement release date:
+    1.   statecode = two-digit FIPS state code
+    2.   countycode = three-digit county code
+    3.   fipscode = five-digit FIPS code
+    4.   state = two-character state abbreviation (“US” for national)
+    5.   county = county or state name (“United States” for national)
+    6.   supplement = supplement release date (yyyymmdd)
+Standard variables
+Each measure variable name is coded with a unique numeric measure identifier (measureID).
+MeasureIDs for all measures included in the Supplemental Data Release are listed at the end of this
+document. For each measure (excluding v124), the dataset contains at least five associated variables:
+    1.   v(measureID)_rawvalue = measure value
+    2.   v(measureID)_numerator = numerator
+    3.   v(measureID)_denominator = denominator
+    4.   v(measureID)_cilow = lower bound of 95% confidence interval
+    5.   v(measureID)_cihigh = upper bound of 95% confidence interval
+
+Non-standard measure variables
+Health care provider measures (v004, v088, v062, v131) have an additional variable representing the
+population-to-provider ratio:
+    •    Primary Care Physicians: v004_rawalternatevalue
+        •   Dentists: v088_ rawalternatevalue
+        •   Mental Health Providers: v062_ rawalternatevalue
+        •   Other Primary Care Providers: v131_ rawalternatevalue
+    This analytic dataset includes both the rate (stored in the *_rawvalue variable) and the ratio (stored in
+    the corresponding *_rawalternatevalue variable). Missing *_rawalternatevalue values reflect data
+    suppression; a value of 0 indicates zero providers where a value is not suppressed.
+
+    Drinking Water Violations (v124) is an indicator variable, where a 1 indicates a "Yes", while a 0 indicates
+    a "No".
+
+    Race/ethnicity data are available for several measures where sub-population sizes are sufficient. Race-
+    and ethnicity-specific values are identified with the following variable suffixes:
+        •   v(measure ID)_race_aian for the American Indian & Alaska Native population estimate
+        •   v(measure ID)_race_asian for the Asian population estimate
+        •   v(measure ID)_race_black for the Black population estimate
+        •   v(measure ID)_race_hispanic for the Hispanic population estimate
+        •   v(measure ID)_race_nhopi for the Native Hawaiian and Other Pacific Islander population
+            estimate
+        •   v(measure ID)_race_tom for the two or more races population estimate
+        •   v(measure ID)_race_white for the White population estimate
+    Where confidence intervals are available for sub-population estimates, the variable names are suffixed
+    using “_cilow” and “_cihigh” extensions to denote the upper and lower limits of the confidence interval.
+    For example, the confidence interval limits for the American Indian & Alaska Native estimate of Years of
+    Potential Life Lost values are stored in v001_race_aian_cilow and v001_race_aian_cihigh.
+    Race and ethnicity group definitions and suppression criteria vary by measure and data source. For
+    information about the methods used in the 2025 Annual Data Release, and detailed descriptions of each
+    of the measures, please visit www.countyhealthrankings.org to review our individual measure methods
+    and our 2025 Technical Document.
+    Suppressed or unreliable data are flagged for Premature Death (v001) and Low Birth Weight (v037)
+    measures. These variables are labeled v(measure ID) flag. A value of 1 indicates the relative standard
+    error is greater than 20% and the estimate may be unreliable. A value of 2 indicates that the data were
+    suppressed. Premature Death (v001) data are suppressed for geographies with a population less than
+    100,000 and fewer than 20 death events over the three-year period; and for Low Birth Weight (v037) for
+    geographies with fewer than 10 LBW birth events in the seven-year period. Race/ethnicity variables may
+    also be flagged as suppressed or unreliable. These variables are suffixed using “_flag2” extensions.
+
+
+
+
+2      www.countyhealthrankings.org
+    Measures included in the Supplemental Data Release (March 25, 2026) organized according to the 2025
+    University of Wisconsin Population Health Institute Model of Health
+
+
+                                                                                              Years
+                         Measure (ID)               Data Source
+                                                                                              of Data
+    POPULATION HEALTH AND WELL-BEING
+    LENGTH OF LIFE
+    Life span            Premature Death (1)        National Center for Health Statistics -   2021-
+                                                    Natality and Mortality Files; Census      2023
+                                                    Population Estimates Program
+                         Life Expectancy (147)      National Center for Health Statistics -   2021-
+                                                    Natality and Mortality Files; Census      2023
+                                                    Population Estimates Program
+                         Premature Age-Adjusted     National Center for Health Statistics -   2021-
+                         Mortality (127)            Natality and Mortality Files; Census      2023
+                                                    Population Estimates Program
+                         Child Mortality (128)      National Center for Health Statistics -   2020-
+                                                    Mortality Files; Census Population        2023
+                                                    Estimates Program
+                         Infant Mortality (129)     National Center for Health Statistics -   2017-
+                                                    Natality and Mortality Files              2023
+    QUALITY OF LIFE
+    Physical health      Poor Physical Health       Behavioral Risk Factor Surveillance System 2023
+                         Days (36)
+                         Low Birth Weight (37)      National Center for Health Statistics -   2018-
+                                                    Natality Files                            2024
+                         Frequent Physical          Behavioral Risk Factor Surveillance System 2023
+                         Distress (144)
+                         Diabetes Prevalence (60)   Behavioral Risk Factor Surveillance System 2023
+                         HIV Prevalence (61)        National Center for HIV/AIDS, Viral       2023
+                                                    Hepatitis, STD, and TB Prevention
+                         Adult Obesity (11)         Behavioral Risk Factor Surveillance System 2023
+    Mental health        Poor Mental Health Days    Behavioral Risk Factor Surveillance System 2023
+                         (42)
+                         Frequent Mental Distress   Behavioral Risk Factor Surveillance System 2023
+                         (145)
+
+
+
+3      www.countyhealthrankings.org
+                                                                                              Years
+                        Measure (ID)               Data Source
+                                                                                              of Data
+                        Suicides (161)             National Center for Health Statistics -    2019-
+                                                   Mortality Files; Census Population         2023
+                                                   Estimates Program
+    Life satisfaction   Poor or Fair Health (2)    Behavioral Risk Factor Surveillance System 2023
+                        Feelings of Loneliness     Behavioral Risk Factor Surveillance System 2023
+                        (183)
+    COMMUNITY CONDITIONS
+    HEALTH INFRASTRUCTURE
+    Health promotion    Flu Vaccinations (155)     Mapping Medicare Disparities Tool          2023
+    and harm
+    reduction
+                        Food Environment Index     USDA Food Environment Atlas; Map the       2019 &
+                        (133)                      Meal Gap from Feeding America              2023
+                        Food Insecurity (139)      Map the Meal Gap                           2023
+                        Teen Births (14)           National Center for Health Statistics -     2018-
+                                                   Natality Files; Census Population Estimates 2024
+                                                   Program
+                        Sexually Transmitted       National Center for HIV/AIDS, Viral        2023
+                        Infections (45)            Hepatitis, STD, and TB Prevention
+                        Excessive Drinking (49)    Behavioral Risk Factor Surveillance System 2023
+                        Alcohol-Impaired Driving   Fatality Analysis Reporting System         2019-
+                        Deaths (134)                                                          2023
+                        Drug Overdose Deaths       National Center for Health Statistics -    2021-
+                        (138)                      Mortality Files; Census Population         2023
+                                                   Estimates Program
+                        Adult Smoking (9)          Behavioral Risk Factor Surveillance System 2023
+                        Physical Inactivity (70)   Behavioral Risk Factor Surveillance System 2023
+    Clinical care       Primary Care Physicians    Area Health Resource File/American         2022
+                        (4)                        Medical Association
+                        Mental Health Providers    CMS, National Provider Identifier          2025
+                        (62)                       Downloadable File
+                        Dentists (88)              Area Health Resource File/National         2023
+                                                   Provider Identifier Downloadable File
+
+
+
+
+4      www.countyhealthrankings.org
+                                                                                                Years
+                        Measure (ID)                 Data Source
+                                                                                                of Data
+                        Preventable Hospital         Mapping Medicare Disparities Tool          2023
+                        Stays (5)
+                        Mammography                  Mapping Medicare Disparities Tool          2023
+                        Screening (50)
+                        Uninsured (85)               Small Area Health Insurance Estimates      2023
+                        Uninsured Adults (3)         Small Area Health Insurance Estimates      2023
+                        Uninsured Children (122)     Small Area Health Insurance Estimates      2023
+                        Other Primary Care           CMS, National Provider Identifier          2025
+                        Providers (131)              Downloadable File
+    PHYSICAL ENVIRONMENT
+    Housing and         Severe Housing Cost          American Community Survey, five-year       2020-
+    transportation      Burden (154)                 estimates                                  2024
+    Air, water and land Drinking Water               Safe Drinking Water Information System     2024
+                        Violations (124)
+    Climate
+    Civic and           Broadband Access (166)       American Community Survey, five-year       2020-
+    community                                        estimates                                  2024
+    resources
+                        Library Access (181)         Institute of Museum and Library Services   2023
+    SOCIAL AND ECONOMIC FACTORS
+    Education
+    Income,             Unemployment (23)            Bureau of Labor Statistics                 2024
+    employment and
+    wealth
+                        Income Inequality (44)       American Community Survey, five-year       2020-
+                                                     estimates                                  2024
+                        Children Eligible for Free   National Center for Education Statistics   2023-
+                        or Reduced Price Lunch                                                  2024
+                        (65)
+                        Gender Pay Gap (151)         American Community Survey, five-year       2020-
+                                                     estimates                                  2024
+                        Living Wage (170)            The Living Wage Institute                  2025
+
+
+
+
+5     www.countyhealthrankings.org
+                                                                                              Years
+                        Measure (ID)                Data Source
+                                                                                              of Data
+    Safety and social   Injury Deaths (135)         National Center for Health Statistics -   2019-
+    support                                         Mortality Files; Census Population        2023
+                                                    Estimates Program
+                        Social Associations (140)   County Business Patterns                  2023
+                        Homicides (15)              National Center for Health Statistics -   2017-
+                                                    Mortality Files; Census Population        2023
+                                                    Estimates Program
+                        Motor Vehicle Crash         National Center for Health Statistics -   2017-
+                        Deaths (39)                 Mortality Files; Census Population        2023
+                                                    Estimates Program
+                        Firearm Fatalities (148)    National Center for Health Statistics -   2019-
+                                                    Mortality Files; Census Population        2023
+                                                    Estimates Program
+                        Lack of Social and          Behavioral Risk Factor Surveillance System 2023
+                        Emotional Support (184)
+
+
+
+
+6     www.countyhealthrankings.org
+

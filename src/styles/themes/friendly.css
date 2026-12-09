@@ -1,0 +1,366 @@
+/* Friendly — warm and welcoming.
+   Rounded type, white cards with soft warm shadows on a peach page, pill-shaped nav, buttons and
+   toggles, a highlighter under the headline, rounded bars, bigger text and roomier spacing.
+   Motion: a gentle overshoot ("bounce"); reduced-motion users get none. */
+@import '@fontsource/nunito/latin-400.css';
+@import '@fontsource/nunito/latin-600.css';
+@import '@fontsource/nunito/latin-700.css';
+@import '@fontsource/nunito/latin-800.css';
+@import '@fontsource/nunito/latin-900.css';
+
+:root[data-style='friendly'] {
+  & body {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  & .site-header {
+    border-bottom: 0;
+    box-shadow: 0 6px 20px rgb(120 70 30 / 6%);
+  }
+  & .site-header-inner {
+    padding: 0.85rem 1.5rem;
+  }
+  & .brand {
+    font-weight: 900;
+    font-size: 1.2rem;
+  }
+  & .brand-mark {
+    width: 26px;
+    height: 26px;
+    box-shadow: none;
+    outline: 0;
+  }
+  & nav ul {
+    gap: 0.35rem;
+  }
+  & nav a {
+    border-radius: 999px;
+    font-weight: 700;
+    padding: 0.45rem 1rem;
+    color: var(--ink-2);
+  }
+  & nav a[aria-current='page'] {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: none;
+    border-radius: 999px;
+  }
+  & nav a[aria-current='page']:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  & .page {
+    padding-top: 2.4rem;
+    animation-name: friendly-pop;
+  }
+  & .page-head {
+    margin-bottom: 1.6rem;
+  }
+  & .kicker,
+  & .details-kicker {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    letter-spacing: 0.04em;
+    font-weight: 800;
+    font-size: 0.78rem;
+  }
+  & .takeaway {
+    font-weight: 900;
+    font-size: clamp(1.6rem, 1.15rem + 1.8vw, 2.45rem);
+    line-height: 1.2;
+  }
+  & .takeaway-note,
+  & .dek {
+    font-size: 1.05rem;
+  }
+
+  /* Controls in one soft card; toggles become separate pills */
+  & .controls {
+    background: var(--panel);
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 1rem 1.25rem;
+    gap: 1rem 1.5rem;
+  }
+  & .field-label {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--ink-2);
+  }
+  & select,
+  & input[type='text'] {
+    border-radius: 999px;
+    border-width: 2px;
+    padding-left: 1rem;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  & select {
+    padding-right: 2.4rem;
+    background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%;
+  }
+  & .segmented {
+    gap: 0.35rem;
+  }
+  & .segmented label {
+    border-radius: 999px !important;
+    border-width: 2px;
+    margin-left: 0 !important;
+    font-weight: 700;
+    min-height: 44px;
+  }
+  & .segmented label + label {
+    margin-left: 0.35rem !important;
+  }
+  & .segmented label.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  & button:not(.link-button, .combo-clear, .icon-button),
+  & .button-link {
+    border-radius: 999px;
+    border-width: 2px;
+    font-weight: 700;
+    padding: 0.5rem 1.1rem;
+    min-height: 44px;
+  }
+  & .combo-list {
+    border-radius: 18px;
+    padding: 6px;
+  }
+  & .combo-list li {
+    border-radius: 12px;
+  }
+
+  /* Cards */
+  & .map-layout {
+    gap: 1.5rem;
+  }
+  & .map-figure,
+  & .scatter-figure {
+    background: var(--panel);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+  }
+  & .details,
+  & .stat-block,
+  & .locator {
+    border: 0;
+    box-shadow: var(--shadow);
+    padding: 1.4rem;
+  }
+  & .details-title {
+    font-weight: 900;
+  }
+  & .big-number {
+    font-weight: 900;
+    color: var(--accent);
+  }
+  & .rank-list h2 {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--ink-2);
+  }
+  & .rank-list li {
+    border-bottom-style: dashed;
+  }
+  & .hint {
+    border-left: 0;
+    background: var(--accent-soft);
+    color: var(--ink-2);
+    border-radius: 14px;
+    padding: 0.55rem 0.8rem;
+  }
+  & .legend-swatch {
+    height: 14px;
+  }
+  & .legend-bin:first-child .legend-swatch {
+    border-radius: 999px 0 0 999px;
+  }
+  & .legend-bin:last-child .legend-swatch {
+    border-radius: 0 999px 999px 0;
+  }
+  & .legend-bin::before {
+    display: none;
+  }
+  & .legend-gradient {
+    border-radius: 999px;
+    height: 14px;
+  }
+  & .nyc-map {
+    border-radius: 18px;
+  }
+  & .tooltip {
+    border-radius: 16px;
+    padding: 0.7rem 0.95rem;
+  }
+
+  & .compare-list {
+    background: var(--panel);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 0.25rem 1.25rem;
+  }
+  & .compare-row:first-child {
+    border-top: 0;
+  }
+  & .compare-label h2 {
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  & .bar {
+    border-radius: 999px;
+  }
+  & .bar-track {
+    height: 24px;
+  }
+  & .bar-value {
+    background: var(--panel);
+    border-radius: 999px;
+  }
+  & .us-tick {
+    border-radius: 2px;
+  }
+  & .key::before {
+    border-radius: 999px;
+  }
+
+  & .scatter .dots circle {
+    fill-opacity: 0.45;
+  }
+  & .scatter .fit {
+    stroke-linecap: round;
+    stroke-dasharray: 1 7;
+    stroke-width: 3.5;
+  }
+
+  /* Story */
+  & .story-hero h1 {
+    font-weight: 900;
+  }
+  & .story-section h2 {
+    background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+    display: inline;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  & .story-hero .dek {
+    margin-top: 1rem;
+  }
+  & .story-section h2 + p {
+    margin-top: 1rem;
+  }
+  & .story-section > p {
+    font-size: 1.12rem;
+  }
+  & .story-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent) !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0;
+    margin-bottom: 0.6rem !important;
+  }
+  & .story-num::before {
+    content: none;
+  }
+  & .duo {
+    border: 0;
+    border-top: 0;
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-lg);
+    border-bottom: 6px solid var(--compare-a);
+  }
+  & .duo.b {
+    border-bottom-color: var(--compare-b);
+  }
+  & .duo-num {
+    font-weight: 900;
+  }
+  & .group-bar {
+    border-radius: 999px;
+  }
+  & .code-list table {
+    border-radius: 16px;
+    border-collapse: separate;
+    overflow: hidden;
+    border-spacing: 0;
+  }
+
+  & .tour {
+    border-radius: 24px;
+  }
+  & .site-footer {
+    border-top: 0;
+    background: var(--panel);
+  }
+
+
+  /* The tour card keeps its own button colors whatever this style does to buttons */
+  & .tour .tour-buttons button,
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: transparent;
+    color: var(--tour-ink);
+    border: 1px solid var(--tour-line);
+    box-shadow: none;
+    transform: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: var(--tour-hover);
+  }
+  & .tour .tour-buttons .primary,
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-ink);
+    color: var(--tour-bg);
+    border-color: var(--tour-ink);
+  }
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-primary-hover);
+  }
+  @media (max-width: 600px) {
+    & .controls {
+      padding: 0.85rem;
+    }
+    & .map-figure {
+      padding: 0.6rem;
+    }
+    & nav ul {
+      gap: 0.1rem;
+    }
+    & nav a {
+      padding: 0.38rem 0.48rem;
+      font-size: 0.86rem;
+    }
+  }
+}
+
+@keyframes friendly-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}

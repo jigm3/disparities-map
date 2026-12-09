@@ -1,0 +1,235 @@
+/* The /styles/ gallery page. It uses the default style's colors (same values as src/index.css). */
+:root {
+  --bg: #faf7f2;
+  --panel: #fffdf9;
+  --ink: #1b1a18;
+  --ink-2: #3d3a35;
+  --muted: #5e5850;
+  --rule: #e3dcd0;
+  --accent: #a8401a;
+  --focus: #1f5fbf;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 'Inter', system-ui, sans-serif;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--ink);
+  color: #fff;
+  padding: 0.5rem 0.8rem;
+  z-index: 5;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+.g-inner {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+.g-header {
+  border-bottom: 1px solid var(--rule);
+  padding: 2rem 0 1.25rem;
+}
+.g-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+h1 {
+  font: 600 clamp(1.6rem, 3vw, 2.4rem) / 1.15 'Source Serif 4', Georgia, serif;
+  margin: 0.3rem 0 0.6rem;
+}
+.g-lede {
+  max-width: 68ch;
+  color: var(--ink-2);
+  margin: 0 0 1rem;
+}
+code {
+  font-size: 0.92em;
+  background: #efe9df;
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+}
+.g-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+legend {
+  float: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: 0.6rem;
+  padding: 0;
+}
+.g-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid #c9bfb0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.g-seg input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.g-seg label {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.g-seg label + input + label {
+  border-left: 1px solid #c9bfb0;
+}
+.g-seg input:checked + label {
+  background: var(--ink);
+  color: #fff;
+}
+.g-seg input:focus-visible + label {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+main {
+  padding: 1.5rem 0 3rem;
+  outline: none;
+}
+.g-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+}
+.g-grid[data-device='phone'] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+.g-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.g-card.is-default {
+  border-style: dashed;
+}
+.g-card h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.g-num {
+  font: 600 0.75rem/1 'Inter', system-ui, sans-serif;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.2rem 0.45rem;
+}
+.g-concept {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  min-height: 3em;
+}
+.g-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.g-frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+.g-facts {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.g-swatches {
+  display: grid;
+  gap: 0.15rem;
+}
+.g-swatch-label {
+  color: var(--muted);
+}
+.g-strip {
+  display: flex;
+  height: 14px;
+  border-radius: 3px;
+  overflow: hidden;
+  outline: 1px solid rgb(0 0 0 / 10%);
+}
+.g-strip span {
+  flex: 1;
+}
+.g-type,
+.g-suits {
+  margin: 0;
+}
+.g-open {
+  margin: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem;
+}
+.g-foot p {
+  margin: 0;
+}
+.g-foot {
+  margin-top: 2rem;
+  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

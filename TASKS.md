@@ -46,31 +46,31 @@ Use these sources. Record exact URLs and releases in `SOURCES.md`. If a source h
 
 ## Tasks
 
-- [ ] **0. Pre-flight (the user is watching this one).** This repo already exists on GitHub. Create and switch to a branch named `overnight`, and push it (`git push -u origin overnight`). Scaffold Vite + React + TS. Install dependencies, including `@fontsource` fonts. For screenshots, use the Chrome already installed in this cloud environment: launch Playwright with `executablePath: process.env.CHROME_PATH` instead of downloading a browser. Write `scripts/download.*`, run it, and save raw files to `data/raw/` (gitignored if larger than 25 MB; otherwise commit them). Write `SOURCES.md`. Print a short table showing each file, its size, row count and first few column names. Stop after this task and report. The user will then start the overnight goal.
-- [ ] **1. Data pipeline.** `scripts/build-data.*` cleans and joins everything by FIPS code (counties) and NTA code (NYC), then writes compact JSON to `public/data/`. Tests: the county count matches the number of counties in the shapes file (report any mismatches by name), no measure value is silently NaN (missing values are explicit nulls and appear in a report), percentages are 0–100, and a spot check of 5 counties matches the raw files exactly.
-- [ ] **2. US county map.** Full-US choropleth with state borders on top, a measure picker, a legend with quantile breaks, a hover or tap tooltip (county, state, value, national comparison), click to pin a county, and zoom to state. Alaska and Hawaii handled with the standard Albers USA projection. Gray hatch or gray fill for missing data, explained in the legend.
-- [ ] **3. Compare two places.** Pick any two counties (search box with autocomplete), then see side-by-side bars for every measure with the gap called out in plain words ("Diabetes is 2.1× as common in X as in Y"). The wording is generated from the data, never hardcoded.
-- [ ] **4. Scatter explorer.** Pick any two measures and plot every county as a dot, with a fitted line and the correlation coefficient shown. Hover links back to the map. Selected and compared counties are highlighted. Include one sentence noting that correlation isn't causation.
-- [ ] **5. NYC neighborhood view.** NYC neighborhood map with the NYC measures that exist in the downloaded data. Default to a Queens-focused view with an easy reset to all five boroughs. Use the same design language as the national map.
-- [ ] **6. Story page: "Hidden in the Average."** A scrolling, data-driven story of 4–6 short sections:
+- [x] **0. Pre-flight (the user is watching this one).** This repo already exists on GitHub. Create and switch to a branch named `overnight`, and push it (`git push -u origin overnight`). Scaffold Vite + React + TS. Install dependencies, including `@fontsource` fonts. For screenshots, use the Chrome already installed in this cloud environment: launch Playwright with `executablePath: process.env.CHROME_PATH` instead of downloading a browser. Write `scripts/download.*`, run it, and save raw files to `data/raw/` (gitignored if larger than 25 MB; otherwise commit them). Write `SOURCES.md`. Print a short table showing each file, its size, row count and first few column names. Stop after this task and report. The user will then start the overnight goal.
+- [x] **1. Data pipeline.** `scripts/build-data.*` cleans and joins everything by FIPS code (counties) and NTA code (NYC), then writes compact JSON to `public/data/`. Tests: the county count matches the number of counties in the shapes file (report any mismatches by name), no measure value is silently NaN (missing values are explicit nulls and appear in a report), percentages are 0–100, and a spot check of 5 counties matches the raw files exactly.
+- [x] **2. US county map.** Full-US choropleth with state borders on top, a measure picker, a legend with quantile breaks, a hover or tap tooltip (county, state, value, national comparison), click to pin a county, and zoom to state. Alaska and Hawaii handled with the standard Albers USA projection. Gray hatch or gray fill for missing data, explained in the legend.
+- [x] **3. Compare two places.** Pick any two counties (search box with autocomplete), then see side-by-side bars for every measure with the gap called out in plain words ("Diabetes is 2.1× as common in X as in Y"). The wording is generated from the data, never hardcoded.
+- [x] **4. Scatter explorer.** Pick any two measures and plot every county as a dot, with a fitted line and the correlation coefficient shown. Hover links back to the map. Selected and compared counties are highlighted. Include one sentence noting that correlation isn't causation.
+- [x] **5. NYC neighborhood view.** NYC neighborhood map with the NYC measures that exist in the downloaded data. Default to a Queens-focused view with an easy reset to all five boroughs. Use the same design language as the national map.
+- [x] **6. Story page: "Hidden in the Average."** A scrolling, data-driven story of 4–6 short sections:
   1. Health varies enormously by place (one striking county comparison, chosen from the data).
   2. Within NYC, neighborhoods a few miles apart differ just as sharply.
   3. Most health datasets report one "Asian" category. Show how many distinct Asian origin groups ACS counts in Queens, using B02015 and B02018.
   4. Check whether "Tibetan" exists as its own category in those ACS tables. Report exactly what you find. If it doesn't, explain where Tibetan respondents would likely be counted, citing Census documentation that you actually opened. Don't guess.
   5. Close with why disaggregated data matters for health equity, in 2–3 sourced sentences.
   Rules: every number comes from the downloaded data, every claim links to a source in `SOURCES.md`, and no claims about Tibetan or Himalayan health outcomes, because the data doesn't exist. Saying so is the point.
-- [ ] **7. About and sources page.** What each measure means (CDC's definitions), how PLACES estimates are modeled and their limits, data years, and full citations with links.
-- [ ] **8. Polish pass.** Apply everything in "Design direction": loading skeletons, transitions, keyboard navigation, focus states, responsive layout, favicon, page titles, and shareable URLs that keep the current measure and selected county in the query string.
-- [ ] **9. Visual QA loop.** Write `scripts/screenshot.ts` (Playwright) that captures every page and main state at 1440×900 and 390×844 into `screenshots/`. Look at each screenshot and critique it against the design direction: alignment, spacing, text overlap, cut-off labels, legend readability, contrast, and whether it looks professional. Fix the problems, re-shoot, and repeat at least 3 rounds. Record what changed each round in `PROGRESS.md`.
-- [ ] **10. Ready for GitHub Pages.** Set `base` in `vite.config.ts` for a project page, add a GitHub Actions workflow that builds and deploys to Pages on push to `main` (it won't run until the user merges `overnight` into `main`), and write `README.md` (what it is, a screenshot, how to run, data sources, limitations). Push to `overnight` only.
+- [x] **7. About and sources page.** What each measure means (CDC's definitions), how PLACES estimates are modeled and their limits, data years, and full citations with links.
+- [x] **8. Polish pass.** Apply everything in "Design direction": loading skeletons, transitions, keyboard navigation, focus states, responsive layout, favicon, page titles, and shareable URLs that keep the current measure and selected county in the query string.
+- [x] **9. Visual QA loop.** Write `scripts/screenshot.ts` (Playwright) that captures every page and main state at 1440×900 and 390×844 into `screenshots/`. Look at each screenshot and critique it against the design direction: alignment, spacing, text overlap, cut-off labels, legend readability, contrast, and whether it looks professional. Fix the problems, re-shoot, and repeat at least 3 rounds. Record what changed each round in `PROGRESS.md`.
+- [x] **10. Ready for GitHub Pages.** Set `base` in `vite.config.ts` for a project page, add a GitHub Actions workflow that builds and deploys to Pages on push to `main` (it won't run until the user merges `overnight` into `main`), and write `README.md` (what it is, a screenshot, how to run, data sources, limitations). Push to `overnight` only.
 
 ## Stretch (only after 0–10 are done)
 
-- [ ] Export the current map or comparison as a PNG with title and source line
-- [ ] State-level toggle (aggregate counties by population weighting, and document the method)
-- [ ] Animated "tour" mode that steps through the story's key comparisons on the map
-- [ ] Census-tract view for Queens using PLACES tract data
-- [ ] Lighthouse-style self-audit: bundle size, largest data file, time to first render, with fixes
+- [x] Export the current map or comparison as a PNG with title and source line
+- [x] State-level toggle (aggregate counties by population weighting, and document the method)
+- [x] Animated "tour" mode that steps through the story's key comparisons on the map
+- [x] Census-tract view for Queens using PLACES tract data
+- [x] Lighthouse-style self-audit: bundle size, largest data file, time to first render, with fixes
 
 ## MORNING.md format
 
