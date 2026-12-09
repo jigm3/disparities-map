@@ -400,3 +400,29 @@ Fixes:
 - `npm test` → `Tests 347 passed | 1 skipped (348)`. The skip is the default style's region-color check, which is handled in Part 5.
 - `npm run build` → `✓ built` (two pages: the app and styles/)
 - `npm run fact-check` → `372 checks, 0 failed`
+
+## Second pass · Part 5: two critique-and-fix rounds on the default style (2026-12-09)
+
+**Round 1.** The 28 standard screenshots (14 states × desktop and phone) were reviewed as contact sheets, and the code was checked against what they showed.
+
+| Finding | Fix |
+|---|---|
+| Story chart: Central Asian purple and East Asian navy measured ΔE 3.0 under simulated protanopia; the gray "catch-all" bars were 2.57 : 1 | Ochre `#a87900` and gray `#8f877b`: smallest ΔE 8.2 in all four kinds of vision, every bar ≥ 3 : 1. The region test now runs for the default too (no more skipped test) |
+| Phone nav: the last link lost 8px of its padding (the About underline was cut) | Phone link padding 0.55 → 0.45rem; measured 0 clipping in all 8 styles on 6 screens |
+| Phone map pages: five-line headlines pushed the map below the fold | Phone headline 1.45 → 1.3rem: four lines, and the map starts about 35px higher |
+| Story: the cards read 85.0 then 67.3, the reverse of the sentence above them | Cards in sentence order |
+
+**Round 2.** The round-1 result was re-shot, plus the tour, difference map, story and compare at both sizes.
+
+| Finding | Fix |
+|---|---|
+| Story map: Robeson and Fairfax were thin outlines, hard to find on the whole-US map | Each is circled with a ring and halo (works in every style; checked in default and Instrument); caption and alt text say "circled" |
+| Phone story: the two stacked cards took ~330px for two numbers | Side by side on phones with smaller numbers. Brutalist's gap label and Glass's padding adjusted to fit; no card overflows in any style |
+| Checked and left alone | Scatter label (already has a halo), tour card position, compare bars and US-value ticks, phone legends |
+
+- Verification: round 2's standard screenshots differ from round 1's only on the story pages; the default otherwise matches.
+- `npm test` → `Tests 348 passed (348)`
+- `npm run build` → `✓ built`
+- `npm run fact-check` → `372 checks, 0 failed`
+- `npm run a11y -- --styles=all` after both rounds → **274 page loads, 0 violations at any level** (17 states × 2 viewports × 8 styles, plus the gallery at both sizes; docs/A11Y.md).
+- Docs screenshots in `docs/styles/` regenerated, so the pitches show the shared fixes.

@@ -41,6 +41,9 @@ local build, run `npm run build && npx vite preview` and open
   respects `prefers-reduced-motion`.
 - **Default unchanged.** All 28 standard screenshots of the default (`npm run screenshot`) are
   pixel-identical to the ones taken before this work began (checked twice after the last change).
+  The default's own critique rounds came afterwards and changed it on purpose (region colors,
+  phone nav and headline, story cards and circled counties; PROGRESS.md › Part 5). Those fixes
+  live in the shared base, so every style has them, and the screenshots below show them.
 
 ## Accessibility and color-blind safety (all styles)
 

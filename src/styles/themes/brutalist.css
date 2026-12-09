@@ -389,6 +389,14 @@
     background: var(--tour-primary-hover);
   }
   @media (max-width: 600px) {
+    & .duo-gap {
+      max-width: 4.6rem;
+    }
+    & .duo-gap span {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 0.25rem;
+    }
     & .takeaway {
       font-size: 1.32rem;
     }

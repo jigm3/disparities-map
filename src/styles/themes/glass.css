@@ -295,6 +295,9 @@
     background: var(--tour-primary-hover);
   }
   @media (max-width: 600px) {
+    & .duo {
+      padding: 0.8rem 0.85rem;
+    }
     & .site-header {
       border-radius: 24px;
       top: 0.4rem;

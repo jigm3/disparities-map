@@ -1545,8 +1545,22 @@ figcaption {
   white-space: nowrap;
 }
 @media (max-width: 600px) {
+  /* Side by side on a phone too, so the two numbers are read together (stacked, they filled the screen) */
   .story-duo {
-    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .duo {
+    padding: 0.75rem 0.8rem;
+    min-width: 0;
+  }
+  .duo-num {
+    font-size: 2rem;
+  }
+  .duo-gap span {
+    font-size: 1.3rem;
+  }
+  .duo-gap {
+    font-size: 0.78rem;
   }
   .group-row {
     grid-template-columns: 112px minmax(0, 1fr);
