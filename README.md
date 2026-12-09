@@ -2,6 +2,8 @@
 
 An interactive look at health differences across US counties and New York City neighborhoods. It is built from public data by CDC, the Census Bureau, the NYC Health Department and County Health Rankings. It also shows what that data can't show: the health of small communities that the statistics fold into larger groups.
 
+**Live site: https://jigm3.github.io/disparities-map/**
+
 ![The US county map, colored by diagnosed diabetes among adults](screenshots/round-3/map-default-desktop.png)
 
 ## What's in it
@@ -17,7 +19,7 @@ An interactive look at health differences across US counties and New York City n
 
 Every view's state is kept in the URL (for example `?view=compare&a=28049&b=08097`), so any view can be shared as a link.
 
-**Visual styles.** Seven alternative looks (`broadsheet`, `swiss`, `instrument`, `friendly`, `brutalist`, `glass`, `blueprint`) can be tried on any page with `?style=<id>`; the default is unchanged. All seven are side by side, live, at `/disparities-map/styles/`. Pitches, screenshots and a ranked recommendation: [docs/STYLE-PITCHES.md](docs/STYLE-PITCHES.md).
+**Visual styles.** The site's look is the default shown above. Seven alternative looks were pitched and remain available as options: `broadsheet`, `swiss`, `instrument`, `friendly`, `brutalist`, `glass` and `blueprint`. Add `?style=<id>` to any page to try one, for example [`?style=instrument`](https://jigm3.github.io/disparities-map/?style=instrument). All seven are side by side at [/styles/](https://jigm3.github.io/disparities-map/styles/). Each is built on the same design tokens and passes the same contrast and color-blindness tests. Pitches and screenshots: [docs/STYLE-PITCHES.md](docs/STYLE-PITCHES.md).
 
 ![NYC neighborhoods in Queens, colored by diagnosed diabetes among adults](screenshots/round-3/nyc-queens-desktop.png)
 
@@ -54,9 +56,37 @@ Other commands:
 
 The processed data in `public/data/` is committed, so `npm run dev` and `npm run build` work without downloading anything. Raw files over 25 MB are not committed. `npm run download` re-creates them in `data/raw/large/`.
 
+## Quality checks
+
+| Check | Result | Details |
+|---|---|---|
+| Tests (`npm test`) | 348 passed | Data checksums, a byte-for-byte rebuild of every data file, the downloader replayed against its manifest, model code, and contrast and color-blindness checks for every style |
+| Coverage (`npm run coverage`) | 98.9% of lines in the data and model code | Fails below 85% |
+| Fact-check (`npm run fact-check`) | 372 checks, 0 failed | [docs/FACT-CHECK.md](docs/FACT-CHECK.md): every source re-opened, every number re-derived independently and checked on the rendered pages |
+| Accessibility (`npm run a11y -- --styles=all`) | 274 page loads, 0 violations | [docs/A11Y.md](docs/A11Y.md): axe-core, WCAG 2.2 A/AA plus best practice, desktop and phone, every style |
+| Performance (`node scripts/audit.mjs`) | First paint 0.55 s on a throttled phone | [AUDIT.md](AUDIT.md) |
+
 ## Deploying
 
-`.github/workflows/deploy.yml` tests, builds and publishes the site to GitHub Pages on every push to `main` or `overnight`. Turn it on once under **Settings → Pages → Build and deployment → Source: GitHub Actions**. To deploy from `overnight`, also add that branch under **Settings → Environments → github-pages → Deployment branches and tags**, because by default only the default branch may deploy to Pages. The site is then served at `https://<user>.github.io/disparities-map/`. For a custom domain or a renamed repository, set `BASE_PATH` (see `vite.config.ts`).
+`.github/workflows/deploy.yml` runs the tests, builds the site and publishes it to GitHub Pages on every push to `main` or `overnight`. It is already set up for this repository. For a fork:
+- Turn Pages on under **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- To deploy from a branch other than the default, add it under **Settings → Environments → github-pages → Deployment branches and tags**.
+
+The site is served at `https://<user>.github.io/disparities-map/`. For a custom domain or a renamed repository, set `BASE_PATH` (see `vite.config.ts`).
+
+## Project layout
+
+| Path | What's there |
+|---|---|
+| `src/` | The React app: `pages/` (one per view), `components/` (maps, legend, tour, controls), `lib/` (data loading, URL state, scales, sentences, story picks) |
+| `src/styles/` | Design tokens and the style system: `themes.ts` (every style's tokens and palettes), `themes/*.css` (each optional style), `color.ts` (contrast and color-vision math) |
+| `styles/`, `src/gallery/` | The `/styles/` gallery page |
+| `scripts/` | Data download and build, fact-check, accessibility audit, screenshots, performance audit |
+| `data/raw/` | Downloaded source files with `manifest.json` (URL, date, size, SHA-256) |
+| `public/data/` | The processed JSON the app loads |
+| `tests/` | Vitest suites |
+| `docs/` | Fact-check log, accessibility report, style pitches and their screenshots |
+| `screenshots/` | Screenshots from each build and review round |
 
 ## Data sources
 
@@ -74,7 +104,7 @@ Full details, exact URLs and download dates are in [SOURCES.md](SOURCES.md). Per
 
 - **PLACES numbers are model-based estimates, not direct measurements.** CDC says they should not be used to rank the overall health of places, to track change over time, or to evaluate local programs. Small areas have wide confidence intervals. This site shows point estimates.
 - **Crude, not age-adjusted.** Places with older residents show more age-related conditions. Crude rates are used so counties and census tracts are on the same footing; CDC publishes age-adjusted rates for counties only.
-- **Kentucky and Pennsylvania have no PLACES estimates** in the 2025 county file. CDC's 2023 BRFSS documentation says the two states could not collect enough data to be included in that year's public data set. They are shown as missing, not filled in. Life expectancy is also missing for some counties.
+- **Kentucky and Pennsylvania have no PLACES estimates** in the 2025 county file. CDC's 2023 BRFSS documentation says the two states could not collect enough data to be included in that year's public data set. They are shown as missing, not filled in. Life expectancy is missing for 86 counties, including all 9 of Connecticut's planning regions: County Health Rankings publishes Connecticut figures only for its former counties.
 - **No breakdown by race or ethnicity.** PLACES does not provide one, and neither does the NYC neighborhood data used here. The story can count Asian groups in Queens (from the Census Bureau), but no source used here reports health measures for those groups. In particular, there are no figures for Tibetan or other Himalayan communities.
 - **Census estimates have margins of error**, which are large for small groups. The story shows them.
 - **NYC neighborhood PLACES values** are this project's adult-population-weighted aggregation of CDC's census-tract estimates, not a CDC product.
@@ -82,4 +112,9 @@ Full details, exact URLs and download dates are in [SOURCES.md](SOURCES.md). Per
 
 ## Project notes
 
-`TASKS.md` is the build checklist. `PROGRESS.md` holds evidence for each step. `DECISIONS.md` records judgment calls, and `BLOCKERS.md` records what could not be done and the workaround.
+The project was built and reviewed in two passes. The project-history files:
+- `TASKS.md` is the build checklist.
+- `PROGRESS.md` holds the evidence for each step.
+- `DECISIONS.md` records judgment calls.
+- `BLOCKERS.md` records what could not be done and the workaround.
+- `MORNING.md` summarizes both passes.
