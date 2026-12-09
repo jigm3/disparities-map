@@ -426,3 +426,9 @@ Fixes:
 - `npm run fact-check` → `372 checks, 0 failed`
 - `npm run a11y -- --styles=all` after both rounds → **274 page loads, 0 violations at any level** (17 states × 2 viewports × 8 styles, plus the gallery at both sizes; docs/A11Y.md).
 - Docs screenshots in `docs/styles/` regenerated, so the pitches show the shared fixes.
+
+## Second pass · Part 6: MORNING.md (2026-12-09)
+
+- MORNING.md now opens with the live site and gallery links, a "Second pass: what changed" summary (fact-check, coverage, accessibility, styles, default rounds), and a table of how to view each style live or locally. Stale first-pass facts were corrected: the Navajo/Fairfax pair, the CHR 2025 references, "no data years on screen", and "not deployed yet". The Pages workflow has deployed `overnight` successfully, and `/disparities-map/styles/` answers 200.
+- `npm test` → `Tests 348 passed (348)`
+- `npm run build` → `✓ built`
