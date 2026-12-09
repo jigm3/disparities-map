@@ -25,3 +25,11 @@
 - `npm run build` → `✓ built in 192ms`
 - Screenshots (`npm run screenshot -- --only=map --out=screenshots/task2`): screenshots/task2/map-default-desktop.png, map-hover-desktop.png, map-county-pinned-desktop.png, map-diff-lifeexp-desktop.png, map-missing-ky-pa-desktop.png, plus the same five as `-phone.png`
 - Fixes found by looking at the screenshots: the diverging ramp was inverted (purple meant worse), so it was flipped. The hatch thickened when zoomed in, so the map now has its own counter-scaled pattern. CDC's short name "Health Insurance" for ACCESS2 was misleading, so short labels were restated (CDC full names kept).
+
+## Task 3 · Compare two places (2026-12-09)
+
+- Compare page (`?view=compare&a=FIPS&b=FIPS`): two accessible autocomplete comboboxes (arrow keys, Enter, Escape; matches county or state names, larger counties first), a swap button, and side-by-side bars for all 12 measures on a shared zero-based scale per row, with a US marker. Each row has a generated gap sentence (`gapSentence` in src/lib/insights.ts, e.g. "Diabetes is 2.0× as common in Hinds, MS as in Pitkin, CO (17.0% vs 8.4%)."). The headline is the widest relative gap among the PLACES health measures. The empty state offers data-driven example pairs (highest vs lowest county among counties with 100,000+ people). Missing values show a hatched bar and "No … estimate for X".
+- `npm test` → `Test Files 3 passed (3) · Tests 60 passed (60)` (gap-sentence tests in tests/lib.test.ts check the wording is computed from the inputs)
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/task3/compare-desktop.png, compare-phone.png, compare-empty-desktop.png, compare-empty-phone.png
+- Fixes from the screenshots: the US marker overlapped value labels, so labels now get a background. The headline picked the ACS poverty measure, so it is now limited to PLACES health measures.
