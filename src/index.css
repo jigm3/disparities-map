@@ -40,8 +40,8 @@
   --region-1: #3b528b;
   --region-2: #21918c;
   --region-3: #a8401a;
-  --region-4: #7a5195;
-  --region-5: #a39b8f;
+  --region-4: #a87900;
+  --region-5: #8f877b;
   --brand-1: #3b528b;
   --brand-2: #21918c;
   --brand-3: #fde725;
@@ -915,6 +915,10 @@ figcaption {
   }
 }
 @media (max-width: 600px) {
+  /* Map-page headlines ran to five lines on a phone and pushed the map below the fold */
+  .takeaway {
+    font-size: 1.3rem;
+  }
   .page {
     padding: 1.25rem 1rem 2.5rem;
   }
@@ -932,7 +936,7 @@ figcaption {
     scrollbar-width: none;
   }
   nav a {
-    padding: 0.35rem 0.55rem;
+    padding: 0.35rem 0.45rem;
     font-size: 0.88rem;
   }
   .controls {
@@ -1417,6 +1421,18 @@ figcaption {
 .story .us-map .county-highlight {
   stroke: var(--accent);
   stroke-width: 3;
+}
+.us-map .highlight-ring circle {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.us-map .highlight-ring .halo {
+  stroke: var(--halo);
+  stroke-width: 5;
+}
+.us-map .highlight-ring .line {
+  stroke: var(--accent);
+  stroke-width: 2.5;
 }
 .group-bars {
   list-style: none;

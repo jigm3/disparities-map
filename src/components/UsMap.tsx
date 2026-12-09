@@ -17,6 +17,8 @@ export interface UsMapProps {
   selectedId?: string | null
   /** extra ids drawn with an outline (compare / hover from another chart) */
   highlightIds?: string[]
+  /** also circle each highlighted county, so a small one can be found on the whole-US map */
+  ringHighlights?: boolean
   focusState?: string | null
   onHover?: (id: string | null, pos: { x: number; y: number } | null) => void
   onSelect?: (id: string) => void
@@ -44,7 +46,7 @@ export function useCountyFeatures(topo: Topo) {
   }, [topo])
 }
 
-export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, onHover, onSelect, ariaLabel, compact, level = 'county' }: UsMapProps) {
+export function UsMap({ topo, fill, selectedId, highlightIds = [], ringHighlights, focusState, onHover, onSelect, ariaLabel, compact, level = 'county' }: UsMapProps) {
   const geo = useCountyFeatures(topo)
   const svgRef = useRef<SVGSVGElement>(null)
   const gRef = useRef<SVGGElement>(null)
@@ -162,6 +164,16 @@ export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, o
         {highlights.map((c) => (
           <path key={c.id} className="county-highlight" d={c.d} />
         ))}
+        {ringHighlights &&
+          highlights.map((c) => {
+            const [cx, cy] = geo.path.centroid(c.f)
+            return (
+              <g key={`ring-${c.id}`} className="highlight-ring" aria-hidden="true">
+                <circle className="halo" cx={cx} cy={cy} r={16} />
+                <circle className="line" cx={cx} cy={cy} r={16} />
+              </g>
+            )
+          })}
         {selected && (
           <g className="county-selected" aria-hidden="true">
             <path className="halo" d={selected.d} />

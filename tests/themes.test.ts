@@ -132,8 +132,7 @@ describe.each(THEMES.map((t) => [t.id, t] as const))('%s: colorblind-safe data c
     expect(minDeltaAcrossVision(k['--better'], k['--worse']).d).toBeGreaterThanOrEqual(15)
   })
 
-  // The default style's region colors are reviewed in the default-style critique rounds.
-  it.runIf(t.id !== 'default')('region colors in the story chart are pairwise distinct (ΔE00 ≥ 8) in all four kinds of vision', () => {
+  it('region colors in the story chart are pairwise distinct (ΔE00 ≥ 8) in all four kinds of vision', () => {
     for (let i = 1; i <= 5; i++)
       for (let j = i + 1; j <= 5; j++) expect(minDeltaAcrossVision(k[`--region-${i}`], k[`--region-${j}`]).d, `${i}/${j}`).toBeGreaterThanOrEqual(8)
   })

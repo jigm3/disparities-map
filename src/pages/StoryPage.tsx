@@ -155,22 +155,23 @@ function Story({
           <strong>{fmt(leLo.values[le], 'years')}</strong> in {leLo.name}, {leLo.stateName} to <strong>{fmt(leHi.values[le], 'years')}</strong> in{' '}
           {leHi.name}, {leHi.stateName}.
         </p>
+        {/* Same order as the sentence above: shortest first */}
         <div className="story-duo" role="group" aria-label="Life expectancy comparison">
           <div className="duo a">
-            <span className="duo-num">{leHi.values[le]!.toFixed(1)}</span>
+            <span className="duo-num">{leLo.values[le]!.toFixed(1)}</span>
             <span className="duo-unit">years</span>
             <span className="duo-place">
-              {leHi.name}, {leHi.state}
+              {leLo.name}, {leLo.state}
             </span>
           </div>
           <div className="duo-gap">
             <span>{leGap.toFixed(1)}</span> years apart
           </div>
           <div className="duo b">
-            <span className="duo-num">{leLo.values[le]!.toFixed(1)}</span>
+            <span className="duo-num">{leHi.values[le]!.toFixed(1)}</span>
             <span className="duo-unit">years</span>
             <span className="duo-place">
-              {leLo.name}, {leLo.state}
+              {leHi.name}, {leHi.state}
             </span>
           </div>
         </div>
@@ -180,11 +181,12 @@ function Story({
             fill={leFill}
             compact
             highlightIds={[leHi.id, leLo.id]}
-            ariaLabel={`Map of life expectancy by county, with ${leHi.name}, ${leHi.state} and ${leLo.name}, ${leLo.state} outlined.`}
+            ringHighlights
+            ariaLabel={`Map of life expectancy by county, with ${leLo.name}, ${leLo.state} and ${leHi.name}, ${leHi.state} circled.`}
           />
           <figcaption>
             <SourceNote>
-              Life expectancy by county; {highWord(activeTheme)} = longer. The two counties are outlined. Source: {sourceLine(leM)}.{' '}
+              Life expectancy by county; {highWord(activeTheme)} = longer. The two counties are circled. Source: {sourceLine(leM)}.{' '}
               <a href={hrefFor({ view: null, m: 'lifeexp', c: leLo.id, st: null })}>Explore the map</a> ·{' '}
               <a href={hrefFor({ view: 'compare', a: leHi.id, b: leLo.id })}>Compare the two</a>
             </SourceNote>
