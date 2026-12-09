@@ -15,7 +15,7 @@ export function fmt(v: number | null | undefined, unit: Unit, opts: { short?: bo
     case 'years':
       return `${nf1.format(v)} yrs`
     case 'rate':
-      return `${nf1.format(v)}`
+      return `${nf0.format(v)} per 100K`
   }
 }
 

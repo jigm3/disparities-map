@@ -518,14 +518,14 @@ async function main() {
     IndicatorDescription: string
     Measures: { MeasureID: string | number; MeasureName: string; how_calculated: string; Sources: string }[]
   }[]
-  const UHF_MEASURES: { indicator: number; measure: number; id: string; unit: Unit; higherIsBetter: boolean }[] = [
-    { indicator: 2169, measure: 719, id: 'diabetes', unit: 'percent', higherIsBetter: false },
-    { indicator: 2063, measure: 506, id: 'obesity', unit: 'percent', higherIsBetter: false },
-    { indicator: 2019, measure: 307, id: 'smoking', unit: 'percent', higherIsBetter: false },
-    { indicator: 2132, measure: 672, id: 'insured', unit: 'percent', higherIsBetter: true },
-    { indicator: 2232, measure: 1059, id: 'goodhealth', unit: 'percent', higherIsBetter: true },
-    { indicator: 103, measure: 221, id: 'poverty', unit: 'percent', higherIsBetter: false },
-    { indicator: 2322, measure: 983, id: 'premature', unit: 'rate', higherIsBetter: false },
+  const UHF_MEASURES: { indicator: number; measure: number; id: string; short: string; unit: Unit; higherIsBetter: boolean }[] = [
+    { indicator: 2169, measure: 719, id: 'diabetes', short: 'Diabetes', unit: 'percent', higherIsBetter: false },
+    { indicator: 2063, measure: 506, id: 'obesity', short: 'Obesity', unit: 'percent', higherIsBetter: false },
+    { indicator: 2019, measure: 307, id: 'smoking', short: 'Smoking', unit: 'percent', higherIsBetter: false },
+    { indicator: 2132, measure: 672, id: 'insured', short: 'Has health insurance', unit: 'percent', higherIsBetter: true },
+    { indicator: 2232, measure: 1059, id: 'goodhealth', short: 'Good or better health', unit: 'percent', higherIsBetter: true },
+    { indicator: 103, measure: 221, id: 'poverty', short: 'Poverty', unit: 'percent', higherIsBetter: false },
+    { indicator: 2322, measure: 983, id: 'premature', short: 'Death before 65', unit: 'rate', higherIsBetter: false },
   ]
   const uhfMeasures: (MeasureMeta & { indicator: number; measure: number })[] = []
   const uhfValues = new Map<string, { v: (number | null)[]; ci: (string | null)[]; note: (string | null)[] }>()
@@ -556,17 +556,17 @@ async function main() {
       indicator: um.indicator,
       measure: um.measure,
       label: ind.IndicatorName,
-      short: mm.MeasureName.split(',')[0],
+      short: um.short,
       unit: um.unit,
       higherIsBetter: um.higherIsBetter,
       source: `NYC DOHMH Environment & Health Data Portal (${mm.Sources})`,
       year: tp.get(latest)!.TimePeriod,
       definition: mm.how_calculated.replace(/<[^>]+>/g, '').trim(),
     })
-    cityUhf.push(inPeriod.find((r) => r.GeoType === 'Citywide')?.Value ?? null)
+    cityUhf.push(round(inPeriod.find((r) => r.GeoType === 'Citywide')?.Value ?? null))
     for (const [geo, rec] of uhfValues) {
       const r = inPeriod.find((x) => x.GeoType === 'UHF42' && x.GeoID === geo)
-      rec.v.push(r?.Value ?? null)
+      rec.v.push(round(r?.Value ?? null))
       rec.ci.push(r?.CI ?? null)
       rec.note.push(r?.Note ?? null)
       if (!r || r.Value === null) (uhfMissing[um.id] ??= []).push(geo)

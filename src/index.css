@@ -1172,3 +1172,56 @@ figcaption {
 .scatter-side > button {
   align-self: flex-start;
 }
+
+/* ---------- NYC map ---------- */
+.nyc-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  touch-action: manipulation;
+  background: #f1ede6;
+  border-radius: 8px;
+}
+.nyc-map .area {
+  stroke: var(--bg);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+.nyc-map .area:hover {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.nyc-map .area.nonres {
+  cursor: default;
+}
+.nyc-map .area-selected .halo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.nyc-map .area-selected .line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.nyc-map .area {
+  transition: opacity 0.5s var(--ease);
+}
+.nyc-map .area.out {
+  opacity: 0.28;
+}
+@media (max-width: 600px) {
+  .segmented label {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+    padding: 0.45rem 0.6rem;
+  }
+}

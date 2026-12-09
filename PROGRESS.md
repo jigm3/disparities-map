@@ -41,3 +41,11 @@
 - `npm run build` → `✓ built`
 - Screenshots: screenshots/task4/scatter-desktop.png, screenshots/task4/scatter-phone.png
 - Fixes from the screenshots: the fit line ran past the plot area (now clipped); a selected county was a speck on the locator map (it now has a ring marker).
+
+## Task 5 · NYC neighborhood view (2026-12-09)
+
+- NYC page (`?view=nyc`): defaults to a Queens-focused view (other boroughs faded, map zoomed to Queens), with a one-click "Show all five boroughs" reset (and a Queens / All toggle). Two neighborhood systems, because the data come at two levels: **262 NTAs (2020)**, with the 8 CDC PLACES measures aggregated from census tracts plus ACS poverty and uninsured; and **42 UHF neighborhoods**, with NYC Community Health Survey 2022 diabetes, obesity, smoking, insurance and self-rated health, plus ACS poverty (2019–23) and premature death (2020) from the NYC Health Department's portal. Same design language as the national map: quantile legend, vs-NYC diverging mode, hatch for no data, solid gray for parks/cemeteries/airports (explained in the legend), tooltip (with 95% CI and the Health Department's small-numbers caution where given), pin a neighborhood into the details panel with every measure vs NYC, and highest/lowest lists. Takeaway title generated from the data.
+- `npm test` → `Tests 60 passed (60)`
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/task5/nyc-queens-desktop.png, nyc-queens-phone.png, nyc-all-uhf-desktop.png, nyc-all-uhf-phone.png
+- Fixes from the screenshots: the other boroughs competed with Queens (now faded to 28%); the segmented labels overflowed at 390 px (shorter labels, flexible buttons).
