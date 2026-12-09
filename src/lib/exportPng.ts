@@ -6,19 +6,22 @@
 import type { County, CountyData, Measure } from './data'
 import type { ColorScale } from './scales'
 import { fmt, fmtTick } from './format'
-import { interpolatePuOr } from 'd3'
+import { activeTheme, tok } from '../styles/active'
 
 const W = 1200 // CSS pixels; the canvas is drawn at 2× for sharp output
 const PAD = 48
-const BG = '#faf7f2'
-const INK = '#1b1a18'
-const MUTED = '#5e5850'
-const ACCENT = '#a8401a'
-const RULE = '#e3dcd0'
-const SERIF = '"Source Serif 4", Georgia, serif'
-const SANS = 'Inter, system-ui, sans-serif'
-const COLOR_A = '#a8401a'
-const COLOR_B = '#2f4b6e'
+// The active style's colors and type (src/styles/themes.ts), so an export matches what is on screen.
+const BG = tok('--bg')
+const INK = tok('--ink')
+const MUTED = tok('--muted')
+const ACCENT = tok('--accent')
+const RULE = tok('--rule')
+const SERIF = tok('--display')
+const SANS = tok('--sans')
+const COLOR_A = tok('--compare-a')
+const COLOR_B = tok('--compare-b')
+const MISSING_BG = tok('--missing-bg')
+const MISSING_LINE = tok('--missing-line')
 
 const STYLE_PROPS = ['fill', 'stroke', 'stroke-width', 'vector-effect', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'fill-opacity', 'stroke-opacity', 'display', 'visibility']
 
@@ -163,7 +166,7 @@ function drawLegend(ctx: CanvasRenderingContext2D, m: Measure, scale: ColorScale
     })
   } else {
     const g = ctx.createLinearGradient(PAD, 0, PAD + barW, 0)
-    ;[0, 0.25, 0.5, 0.75, 1].forEach((t) => g.addColorStop(t, interpolatePuOr(1 - t)))
+    ;[0, 0.25, 0.5, 0.75, 1].forEach((t) => g.addColorStop(t, activeTheme.diverging(t)))
     ctx.fillStyle = g
     ctx.fillRect(PAD, barY, barW, 14)
     ctx.fillStyle = MUTED
@@ -174,9 +177,9 @@ function drawLegend(ctx: CanvasRenderingContext2D, m: Measure, scale: ColorScale
   }
   // missing-data swatch
   const mx = PAD + barW + 40
-  ctx.fillStyle = '#ece8e1'
+  ctx.fillStyle = MISSING_BG
   ctx.fillRect(mx, barY, 14, 14)
-  ctx.strokeStyle = '#a39b8f'
+  ctx.strokeStyle = MISSING_LINE
   ctx.lineWidth = 1.2
   for (let k = -14; k < 14; k += 4) {
     ctx.beginPath()
@@ -281,7 +284,7 @@ export async function exportComparePng(opts: {
       [vb, COLOR_B, 34],
     ] as const
     for (const [v, color, dy] of bars) {
-      ctx.fillStyle = v === null ? '#ece8e1' : color
+      ctx.fillStyle = v === null ? MISSING_BG : color
       ctx.fillRect(barX, y + dy, v === null ? barW * 0.3 : (barW * v) / max, 16)
     }
     if (us !== null) {

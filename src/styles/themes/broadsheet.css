@@ -1,0 +1,357 @@
+/* Broadsheet — a Sunday newspaper's data page.
+   Display serif headlines, a centered masthead between rules, column rules, justified story text
+   with a drop cap, thin bars, no rounded corners. Motion: quiet fades only. */
+@import '@fontsource/playfair-display/latin-700.css';
+@import '@fontsource/playfair-display/latin-900.css';
+@import '@fontsource/playfair-display/latin-700-italic.css';
+@import '@fontsource/libre-franklin/latin-400.css';
+@import '@fontsource/libre-franklin/latin-600.css';
+@import '@fontsource/libre-franklin/latin-800.css';
+@import '@fontsource/source-serif-4/latin-400-italic.css';
+
+:root[data-style='broadsheet'] {
+  & body {
+    font-size: 16px;
+  }
+
+  /* Masthead: big centered nameplate, nav in small caps between a hairline and a double rule */
+  & .site-header {
+    position: static;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+  & .site-header-inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.4rem 1.5rem 0;
+  }
+  & .brand {
+    font-weight: 900;
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.9rem);
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  & .brand-mark {
+    display: none;
+  }
+  & .site-header nav {
+    width: 100%;
+    border-top: 1px solid var(--ink);
+    border-bottom: 4px double var(--ink);
+  }
+  & nav ul {
+    justify-content: center;
+    gap: 0;
+  }
+  & nav li + li a {
+    border-left: 1px solid var(--rule-strong);
+  }
+  & nav a {
+    border-radius: 0;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  & nav a:hover {
+    background: var(--accent-soft);
+  }
+  & nav a[aria-current='page'] {
+    box-shadow: none;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  /* Headline block */
+  & .page {
+    padding-top: 1.6rem;
+    animation-name: broadsheet-fade;
+  }
+  & .page-head {
+    max-width: none;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--ink);
+  }
+  & .kicker,
+  & .details-kicker {
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    font-size: 0.7rem;
+  }
+  & .takeaway {
+    font-weight: 900;
+    font-size: clamp(1.75rem, 1.15rem + 2.3vw, 3rem);
+    line-height: 1.06;
+    letter-spacing: -0.012em;
+    max-width: 24em;
+  }
+  & .takeaway-note,
+  & .dek {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+  }
+
+  /* Controls read like a newspaper's table key */
+  & .controls {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 0.8rem 0 0.9rem;
+  }
+  & .field-label {
+    color: var(--ink);
+    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+  }
+  & select,
+  & input[type='text'] {
+    border-width: 0 0 1px;
+    border-color: var(--ink);
+    border-radius: 0;
+    background-color: transparent;
+    padding-left: 0.1rem;
+    font-family: var(--serif);
+    font-size: 1rem;
+  }
+  & .segmented label {
+    border-color: var(--ink);
+    font-size: 0.85rem;
+  }
+  & button:not(.link-button, .combo-clear),
+  & .button-link {
+    border-color: var(--ink);
+  }
+
+  /* Map and side column, divided by a column rule */
+  & .map-layout {
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  & .map-figure {
+    padding-right: 1.75rem;
+    border-right: 1px solid var(--rule-strong);
+  }
+  & .details {
+    background: transparent;
+    border: 0;
+    padding: 0 0 0 1.75rem;
+  }
+  & .details > :first-child {
+    border-top: 3px solid var(--ink);
+    padding-top: 0.6rem;
+  }
+  & .details-title {
+    font-weight: 900;
+    font-size: 1.9rem;
+  }
+  & .big-number {
+    font-weight: 900;
+    font-size: 3.4rem;
+  }
+  & .rank-list h2 {
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.25rem;
+    letter-spacing: 0.12em;
+  }
+  & .hint {
+    border-left: 0;
+    padding-left: 0;
+    font-family: var(--serif);
+    font-style: italic;
+  }
+  & .legend-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  & .legend-swatch {
+    height: 10px;
+  }
+  & .source-note {
+    border-top: 1px solid var(--rule-strong);
+    padding-top: 0.45rem;
+  }
+  & .nyc-map {
+    border: 1px solid var(--rule-strong);
+  }
+
+  /* Compare: thin rules and thin bars, like a printed chart */
+  & .compare-label h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  & .compare-row {
+    border-top-color: var(--rule-strong);
+  }
+  & .bar-track {
+    height: 14px;
+  }
+  & .bar {
+    border-radius: 0;
+  }
+  & .gap {
+    font-family: var(--serif);
+    font-style: italic;
+  }
+
+  /* Scatter: printed-chart look */
+  & .scatter .dots circle {
+    fill-opacity: 0.3;
+  }
+  & .scatter .fit {
+    stroke-dasharray: none;
+    stroke-width: 1.5;
+  }
+  & .stat-block,
+  & .locator {
+    border: 0;
+    border-top: 3px solid var(--ink);
+    background: transparent;
+    padding: 0.7rem 0 0;
+  }
+
+  /* Story as a feature: centered headline, double rule, justified text with a drop cap */
+  & .story {
+    max-width: 720px;
+  }
+  & .story-hero {
+    text-align: center;
+    border-bottom: 4px double var(--ink);
+  }
+  & .story-hero h1 {
+    font-weight: 900;
+    font-size: clamp(2.6rem, 1.5rem + 4.6vw, 4.9rem);
+    line-height: 1.02;
+  }
+  & .story-hero .dek {
+    font-style: italic;
+    margin-inline: auto;
+  }
+  & .story-section {
+    animation: none;
+  }
+  & .story-section h2 {
+    font-weight: 700;
+    font-style: italic;
+  }
+  & .story-section > p {
+    text-align: justify;
+    hyphens: auto;
+    font-size: 1.14rem;
+  }
+  & .story-section > h2 + p::first-letter {
+    float: left;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 3.5em;
+    line-height: 0.82;
+    padding: 0.06em 0.08em 0 0;
+    color: var(--accent);
+  }
+  & .story-num {
+    color: var(--ink) !important;
+    letter-spacing: 0.22em !important;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  & .story-num::before {
+    content: '— Part ';
+  }
+  & .story-num::after {
+    content: ' —';
+  }
+  & .story-section h2 {
+    text-align: center;
+  }
+  & .duo {
+    background: transparent;
+    border: 0;
+    border-top: 4px solid var(--compare-a);
+    padding: 0.7rem 0 0;
+  }
+  & .duo.b {
+    border-top-color: var(--compare-b);
+  }
+  & .duo-num {
+    font-weight: 900;
+  }
+  & .code-list table {
+    background: transparent;
+    border: 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  & .tooltip {
+    font-family: var(--sans);
+  }
+  & .site-footer {
+    border-top: 4px double var(--ink);
+  }
+
+
+  /* The tour card keeps its own button colors whatever this style does to buttons */
+  & .tour .tour-buttons button,
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: transparent;
+    color: var(--tour-ink);
+    border: 1px solid var(--tour-line);
+    box-shadow: none;
+    transform: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: var(--tour-hover);
+  }
+  & .tour .tour-buttons .primary,
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-ink);
+    color: var(--tour-bg);
+    border-color: var(--tour-ink);
+  }
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-primary-hover);
+  }
+  @media (max-width: 900px) {
+    & .map-layout {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    & .map-figure {
+      padding-right: 0;
+      border-right: 0;
+    }
+    & .details {
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    & .site-header-inner {
+      padding-top: 0.9rem;
+    }
+    & nav ul {
+      justify-content: flex-start;
+    }
+    & nav a {
+      padding: 0.5rem 0.42rem;
+      letter-spacing: 0.06em;
+      font-size: 0.66rem;
+    }
+    & .story-section > p {
+      text-align: left;
+    }
+  }
+}
+
+@keyframes broadsheet-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -8,6 +8,7 @@ import { rangeTakeaway, vsReference, betterOrWorse } from '../lib/insights'
 import { NycMap } from '../components/NycMap'
 import { Legend } from '../components/Legend'
 import { CountySearch, MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useAsync, useWidth } from '../components/ui'
+import { tok } from '../styles/active'
 
 export default function NycPage() {
   const [q] = useQuery()
@@ -47,7 +48,7 @@ interface Row {
   notes?: (string | null)[]
 }
 
-const NONRES_FILL = '#dcd6cc'
+const NONRES_FILL = tok('--nonres-fill')
 
 function NycView({ topo, nta, uhf, tracts }: { topo: Topo; nta: NtaData; uhf: UhfData; tracts: [TractData, Topo] | null }) {
   const [q, setQ] = useQuery()

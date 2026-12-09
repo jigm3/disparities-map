@@ -1,4 +1,4 @@
-import { interpolatePuOr } from 'd3'
+import { activeTheme } from '../styles/active'
 import type { Measure } from '../lib/data'
 import type { ColorScale } from '../lib/scales'
 import { fmt, fmtTick } from '../lib/format'
@@ -49,7 +49,7 @@ export function Legend({ measure, scale, missingNote, reference }: Props) {
           <div
             className="legend-gradient"
             style={{
-              background: `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1].map((t) => interpolatePuOr(1 - t)).join(', ')})`,
+              background: `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1].map((t) => activeTheme.diverging(t)).join(', ')})`,
             }}
           />
           <div className="legend-diverging-labels">

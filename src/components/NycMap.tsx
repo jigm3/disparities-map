@@ -5,6 +5,7 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import type { GeometryCollection } from 'topojson-specification'
 import type { Topo } from '../lib/data'
 import { MISSING_FILL } from '../lib/scales'
+import { motion, tok } from '../styles/active'
 
 export const NYC_W = 800
 export const NYC_H = 760
@@ -72,7 +73,7 @@ export function NycMap({ topo, layer, layerTopo, fill, selectedId, focusBorough,
     } else {
       paths
         .transition()
-        .duration(400)
+        .duration(motion(400))
         .attr('fill', function () {
           return mapFill(this.dataset.id!)
         })
@@ -94,7 +95,7 @@ export function NycMap({ topo, layer, layerTopo, fill, selectedId, focusBorough,
     }
     svgRef.current?.querySelector(`#${patternId}`)?.setAttribute('patternTransform', `rotate(45) scale(${1 / t.k})`)
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    select(gRef.current).transition().duration(reduce ? 0 : 700).ease(easeCubicInOut).attr('transform', t.toString())
+    select(gRef.current).transition().duration(reduce ? 0 : motion(700)).ease(easeCubicInOut).attr('transform', t.toString())
   }, [focusBorough, features, patternId])
 
   const idOf = (e: React.PointerEvent | React.MouseEvent) => (e.target as SVGElement).dataset?.id ?? null
@@ -127,8 +128,8 @@ export function NycMap({ topo, layer, layerTopo, fill, selectedId, focusBorough,
     >
       <defs>
         <pattern id={patternId} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
-          <rect width="5" height="5" fill="#ece8e1" />
-          <line x1="0" y1="0" x2="0" y2="5" stroke="#a39b8f" strokeWidth="1.6" />
+          <rect width="5" height="5" fill={tok('--missing-bg')} />
+          <line x1="0" y1="0" x2="0" y2="5" stroke={tok('--missing-line')} strokeWidth="1.6" />
         </pattern>
       </defs>
       <g ref={gRef}>

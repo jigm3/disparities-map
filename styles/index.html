@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Seven visual style pitches for Hidden in the Average, side by side." />
+    <meta name="theme-color" content="#faf7f2" />
+    <title>Style pitches · Hidden in the Average</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#gallery">Skip to the styles</a>
+    <header class="g-header">
+      <div class="g-inner">
+        <p class="g-kicker">Design pitches</p>
+        <h1>Seven looks for Hidden in the Average</h1>
+        <p class="g-lede">
+          Each style is a complete theme over the same pages and data: its own type, colors, density, chart styling and motion.
+          Every one keeps WCAG AA text contrast and data colors that stay distinct under simulated color blindness. Each preview
+          below is the live app; open one full size, or add <code>?style=&lt;name&gt;</code> to any app link.
+        </p>
+        <form class="g-controls" aria-label="Preview options">
+          <fieldset>
+            <legend>Screen</legend>
+            <div class="g-seg" id="screens"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Device</legend>
+            <div class="g-seg" id="devices"></div>
+          </fieldset>
+        </form>
+      </div>
+    </header>
+    <main id="gallery" tabindex="-1">
+      <div class="g-inner">
+        <ol class="g-grid" id="grid" aria-label="Style pitches"></ol>
+        <div class="g-foot">
+          <p>
+            Write-up with strengths, weaknesses, screenshots and a ranked recommendation:
+            <a href="https://github.com/jigm3/disparities-map/blob/overnight/docs/STYLE-PITCHES.md">docs/STYLE-PITCHES.md</a>.
+          </p>
+          <p><a id="back" href="../">Back to the app</a></p>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/gallery/main.ts"></script>
+  </body>
+</html>

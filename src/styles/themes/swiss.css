@@ -1,0 +1,384 @@
+/* Swiss — International Typographic Style.
+   One grotesque at many weights, flush-left on an asymmetric two-column grid (labels left, content
+   right), a black bar under the header, underline-only inputs, huge numerals, no rounding or shadow.
+   Motion: fast and linear; pages appear without animation. */
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-800.css';
+
+:root[data-style='swiss'] {
+  & body {
+    letter-spacing: -0.006em;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  & .site-header {
+    border-bottom: 4px solid var(--ink);
+    backdrop-filter: none;
+  }
+  & .site-header-inner {
+    padding: 1rem 1.5rem 0.8rem;
+    align-items: baseline;
+  }
+  & .brand {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.03em;
+  }
+  & .brand-mark {
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    background: var(--accent);
+    box-shadow: none;
+    outline: 0;
+  }
+  & nav ul {
+    gap: 0.25rem 1.25rem;
+  }
+  & nav a {
+    padding: 0.25rem 0;
+    border-radius: 0;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  & nav a:hover {
+    background: none;
+    color: var(--accent);
+  }
+  & nav a[aria-current='page'] {
+    color: var(--accent);
+    box-shadow: none;
+  }
+
+  /* Asymmetric grid: kicker in a narrow left column, headline in the wide right one */
+  & .page {
+    padding-top: 2.75rem;
+    animation: none;
+  }
+  & .page-head {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    margin-bottom: 2rem;
+  }
+  & .page-head > * {
+    grid-column: 2;
+  }
+  & .page-head > .tour-start {
+    justify-self: start;
+  }
+  & .page-head > .kicker {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: start;
+    border-top: 4px solid var(--accent);
+    padding-top: 0.6rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  & .takeaway {
+    font-weight: 800;
+    font-size: clamp(1.8rem, 1.05rem + 2.7vw, 3.3rem);
+    line-height: 1.03;
+    letter-spacing: -0.04em;
+    max-width: 20em;
+  }
+  & .takeaway-note,
+  & .dek {
+    font-size: 1.05rem;
+    max-width: 38em;
+  }
+
+  & .controls {
+    border-top: 1px solid var(--ink);
+    border-bottom: 0;
+    padding: 1rem 0 0;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+  }
+  & .field-label {
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  & select,
+  & input[type='text'] {
+    border-width: 0 0 2px;
+    border-color: var(--ink);
+    border-radius: 0;
+    background-color: transparent;
+    padding-left: 0;
+    font-weight: 500;
+  }
+  & .segmented label {
+    border: 0;
+    border-bottom: 2px solid var(--rule);
+    background: transparent;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0 !important;
+  }
+  & .segmented label.on {
+    background: transparent;
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom-color: var(--accent);
+  }
+  & button:not(.link-button, .combo-clear),
+  & .button-link {
+    border: 2px solid var(--ink);
+    font-weight: 700;
+  }
+  & button:not(.link-button, .combo-clear):hover:not(:disabled),
+  & .button-link:hover {
+    background: var(--ink);
+    color: var(--on-ink);
+    border-color: var(--ink);
+  }
+
+  & .map-layout {
+    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  & .details {
+    background: transparent;
+    border: 0;
+    border-top: 4px solid var(--ink);
+    padding: 1rem 0 0;
+  }
+  & .details-kicker {
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  & .details-title {
+    font-weight: 800;
+    font-size: 1.7rem;
+  }
+  & .big-number {
+    font-weight: 800;
+    font-size: 4.6rem;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+  }
+  & .rank-list h2 {
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.3rem;
+  }
+  & .hint {
+    border-left: 0;
+    padding-left: 0;
+  }
+  & .legend-title {
+    font-weight: 700;
+  }
+  & .legend-swatch {
+    height: 20px;
+  }
+  & .legend-bin::before {
+    height: 23px;
+  }
+  & .legend-tick {
+    top: 23px;
+  }
+  & .legend-bins {
+    padding-bottom: 1.5rem;
+  }
+  & .nyc-map {
+    background: transparent;
+  }
+
+  & .compare-row {
+    grid-template-columns: 280px minmax(0, 1fr);
+    border-top-color: var(--ink);
+  }
+  & .compare-label h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  & .bar-track {
+    height: 28px;
+  }
+  & .bar {
+    border-radius: 0;
+  }
+  & .key::before {
+    border-radius: 0;
+  }
+
+  & .scatter .dots circle {
+    fill-opacity: 0.28;
+  }
+  & .scatter .fit {
+    stroke-dasharray: none;
+    stroke-width: 1.5;
+    stroke: var(--accent);
+  }
+  & .stat-block,
+  & .locator {
+    border: 0;
+    border-top: 4px solid var(--ink);
+    padding: 0.8rem 0 0;
+    background: transparent;
+  }
+
+  /* Story: big numerals in the left column */
+  & .story {
+    max-width: 1000px;
+  }
+  & .story-hero {
+    border-bottom: 4px solid var(--ink);
+    padding-bottom: 1.5rem;
+  }
+  & .story-hero h1 {
+    font-weight: 800;
+    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 5.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  & .story-section {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    border-bottom: 0;
+    border-top: 1px solid var(--ink);
+  }
+  & .story-section > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  & .story-section > .story-num {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    font-size: 4.5rem !important;
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    color: var(--accent);
+  }
+  & .story-num::before {
+    content: none;
+  }
+  & .story-section h2 {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  & .story-section > p {
+    font-size: 1.08rem;
+    max-width: 38em;
+  }
+  & .duo {
+    background: transparent;
+    border: 0;
+    border-top: 8px solid var(--compare-a);
+    padding: 0.8rem 0 0;
+  }
+  & .duo.b {
+    border-top-color: var(--compare-b);
+  }
+  & .duo-num {
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    font-size: clamp(3rem, 2rem + 3vw, 4.6rem);
+  }
+  & .duo-gap span {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  & .group-bar {
+    border-radius: 0;
+  }
+  & .code-list table {
+    border: 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  & .tooltip {
+    padding: 0.6rem 0.8rem;
+  }
+  & .site-footer {
+    border-top: 4px solid var(--ink);
+  }
+
+
+  /* The tour card keeps its own button colors whatever this style does to buttons */
+  & .tour .tour-buttons button,
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: transparent;
+    color: var(--tour-ink);
+    border: 1px solid var(--tour-line);
+    box-shadow: none;
+    transform: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: var(--tour-hover);
+  }
+  & .tour .tour-buttons .primary,
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-ink);
+    color: var(--tour-bg);
+    border-color: var(--tour-ink);
+  }
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-primary-hover);
+  }
+  @media (max-width: 900px) {
+    & .map-layout {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+  @media (max-width: 760px) {
+    & nav ul {
+      gap: 0.25rem 0.8rem;
+    }
+    & .page-head {
+      grid-template-columns: 1fr;
+    }
+    & .page-head > *,
+    & .page-head > .kicker {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    & .page-head > .kicker {
+      justify-self: start;
+    }
+    & .story-section {
+      grid-template-columns: 1fr;
+    }
+    & .story-section > *,
+    & .story-section > .story-num {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    & .story-section > .story-num {
+      font-size: 3rem !important;
+      margin-bottom: 0.5rem !important;
+    }
+    & .big-number {
+      font-size: 3.6rem;
+    }
+    & .compare-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}

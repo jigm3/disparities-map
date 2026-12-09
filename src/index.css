@@ -3,6 +3,8 @@
    Warm off-white, near-black ink, one accent (burnt sienna).
    ========================================================================== */
 :root {
+  /* Design tokens. These are the default style's values; src/styles/themes.ts holds the same
+     table for every style (?style=<id>) and tests/themes.test.ts keeps the two in step. */
   --bg: #faf7f2;
   --panel: #fffdf9;
   --ink: #1b1a18;
@@ -17,13 +19,57 @@
   --compare-a: #a8401a;
   --compare-b: #2f4b6e;
   --focus: #1f5fbf;
-  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --focus-glow: rgb(31 95 191 / 25%);
+  --on-ink: #ffffff;
+  --on-accent: #ffffff;
+  --header-bg: rgb(250 247 242 / 92%);
+  --halo: #ffffff;
+  --state-line: #fffdf9;
+  --map-line: #faf7f2;
+  --map-bg: #f1ede6;
+  --tooltip-bg: #1b1a18;
+  --tooltip-ink: #ffffff;
+  --tooltip-sub: #ddd6cc;
+  --skeleton: #efe9df;
+  --missing-bg: #ece8e1;
+  --missing-line: #a39b8f;
+  --missing-bar-line: #b9b0a2;
+  --dot-fill: #3b528b;
+  --context-fill: #e4ddd2;
+  --nonres-fill: #dcd6cc;
+  --region-1: #3b528b;
+  --region-2: #21918c;
+  --region-3: #a8401a;
+  --region-4: #7a5195;
+  --region-5: #a39b8f;
+  --brand-1: #3b528b;
+  --brand-2: #21918c;
+  --brand-3: #fde725;
+  --tour-bg: #1b1a18;
+  --tour-ink: #f6f1ea;
+  --tour-muted: #d9cfc3;
+  --tour-accent: #f0a57f;
+  --tour-track: rgb(255 255 255 / 22%);
+  --tour-line: rgb(255 255 255 / 35%);
+  --tour-hover: rgb(255 255 255 / 10%);
+  --tour-primary-hover: #ffffff;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif; /* reading text */
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; /* interface */
+  --display: 'Source Serif 4', Georgia, 'Times New Roman', serif; /* headings */
+  --num: 'Source Serif 4', Georgia, 'Times New Roman', serif; /* big figures */
   --radius: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
   --shadow: 0 1px 2px rgb(40 30 20 / 6%), 0 6px 20px rgb(40 30 20 / 8%);
+  --tour-shadow: 0 12px 40px rgb(20 15 10 / 30%);
   --max: 1240px;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion: 1; /* multiplies every duration */
   color-scheme: light;
+}
+/* A non-default style hides the static shell until its tokens and stylesheet are in (src/styles/active.ts). */
+:root[data-style-pending] #root {
+  visibility: hidden;
 }
 
 *,
@@ -50,7 +96,7 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 600;
   line-height: 1.2;
   margin: 0 0 0.5em;
@@ -89,11 +135,11 @@ a:hover {
   left: 1rem;
   top: -3rem;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius);
   z-index: 100;
-  transition: top 0.2s var(--ease);
+  transition: top calc(0.2s * var(--motion)) var(--ease);
 }
 .skip-link:focus {
   top: 0.75rem;
@@ -119,7 +165,7 @@ a:hover {
   top: 0;
   z-index: 20;
   backdrop-filter: saturate(1.2) blur(6px);
-  background: rgb(250 247 242 / 92%);
+  background: var(--header-bg);
 }
 .site-header-inner {
   max-width: var(--max);
@@ -137,7 +183,7 @@ a:hover {
   gap: 0.6rem;
   color: var(--ink);
   text-decoration: none;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: -0.01em;
@@ -146,7 +192,7 @@ a:hover {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: conic-gradient(var(--accent) 0 25%, #3b528b 25% 50%, #21918c 50% 75%, #fde725 75%);
+  background: conic-gradient(var(--accent) 0 25%, var(--brand-1) 25% 50%, var(--brand-2) 50% 75%, var(--brand-3) 75%);
   box-shadow: inset 0 0 0 2px var(--bg);
   outline: 1px solid var(--rule-strong);
 }
@@ -166,7 +212,7 @@ nav a {
   text-decoration: none;
   font-size: 0.93rem;
   font-weight: 500;
-  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+  transition: background calc(0.15s * var(--motion)) var(--ease), color calc(0.15s * var(--motion)) var(--ease);
 }
 nav a:hover {
   background: var(--accent-soft);
@@ -257,7 +303,7 @@ input[type='search'] {
   padding: 0.5rem 0.65rem;
   min-height: 40px;
   max-width: 100%;
-  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  transition: border-color calc(0.15s * var(--motion)) var(--ease), box-shadow calc(0.15s * var(--motion)) var(--ease);
 }
 select {
   padding-right: 2rem;
@@ -275,7 +321,7 @@ select:focus-visible,
 input:focus-visible {
   outline: none;
   border-color: var(--focus);
-  box-shadow: 0 0 0 3px rgb(31 95 191 / 25%);
+  box-shadow: 0 0 0 3px var(--focus-glow);
 }
 
 button,
@@ -294,7 +340,7 @@ button,
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+  transition: background calc(0.15s * var(--motion)) var(--ease), border-color calc(0.15s * var(--motion)) var(--ease);
 }
 button:hover,
 .button-link:hover {
@@ -357,7 +403,7 @@ button:hover,
   background: var(--panel);
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.15s var(--ease);
+  transition: background calc(0.15s * var(--motion)) var(--ease);
 }
 .segmented label + label {
   margin-left: -1px;
@@ -370,7 +416,7 @@ button:hover,
 }
 .segmented label.on {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   border-color: var(--ink);
   z-index: 1;
 }
@@ -467,11 +513,11 @@ button:hover,
   touch-action: manipulation;
 }
 .us-map .county {
-  stroke: var(--bg);
+  stroke: var(--map-line);
   stroke-width: 0.25;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
-  transition: opacity 0.15s var(--ease);
+  transition: opacity calc(0.15s * var(--motion)) var(--ease);
 }
 .us-map:not(.compact) .county:hover {
   stroke: var(--ink);
@@ -479,7 +525,7 @@ button:hover,
 }
 .us-map .state-borders {
   fill: none;
-  stroke: #fffdf9;
+  stroke: var(--state-line);
   stroke-width: 1;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -494,7 +540,7 @@ button:hover,
 }
 .us-map .county-selected .halo {
   fill: none;
-  stroke: #fff;
+  stroke: var(--halo);
   stroke-width: 5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -516,7 +562,7 @@ button:hover,
 .us-map .state-fills {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s var(--ease);
+  transition: opacity calc(0.4s * var(--motion)) var(--ease);
 }
 .us-map .state-fills.on {
   opacity: 1;
@@ -544,15 +590,15 @@ button:hover,
   position: absolute;
   z-index: 15;
   pointer-events: none;
-  background: var(--ink);
-  color: #fff;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-ink);
   padding: 0.55rem 0.75rem;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   font-size: 0.85rem;
   max-width: 260px;
   line-height: 1.35;
-  animation: tt-in 0.12s var(--ease);
+  animation: tt-in calc(0.12s * var(--motion)) var(--ease);
 }
 @keyframes tt-in {
   from {
@@ -564,13 +610,13 @@ button:hover,
   font-weight: 600;
 }
 .tt-value {
-  font-family: var(--serif);
+  font-family: var(--num);
   font-size: 1.35rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .tt-sub {
-  color: #ddd6cc;
+  color: var(--tooltip-sub);
   font-size: 0.8rem;
 }
 
@@ -609,7 +655,7 @@ button:hover,
 .legend-swatch {
   display: block;
   height: 12px;
-  transition: background 0.4s var(--ease);
+  transition: background calc(0.4s * var(--motion)) var(--ease);
 }
 .legend-tick {
   position: absolute;
@@ -679,7 +725,7 @@ figcaption {
 .details {
   background: var(--panel);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   padding: 1.25rem 1.25rem 1rem;
   position: sticky;
   top: 5rem;
@@ -694,7 +740,7 @@ figcaption {
   margin: 0 0 0.35rem;
 }
 .big-number {
-  font-family: var(--serif);
+  font-family: var(--num);
   font-weight: 700;
   font-size: 3rem;
   line-height: 1;
@@ -797,8 +843,8 @@ figcaption {
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: #efe9df;
-  border-radius: 8px;
+  background: var(--skeleton);
+  border-radius: var(--radius-lg);
 }
 .skeleton-shimmer {
   position: absolute;
@@ -815,7 +861,7 @@ figcaption {
 .skeleton-line {
   height: 1.6rem;
   width: 55%;
-  background: #efe9df;
+  background: var(--skeleton);
   border-radius: 4px;
   margin-bottom: 0.7rem;
 }
@@ -826,7 +872,7 @@ figcaption {
 .error-state,
 .empty-state {
   border: 1px dashed var(--rule-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   background: var(--panel);
   color: var(--ink-2);
@@ -875,6 +921,9 @@ figcaption {
   .site-header-inner {
     padding: 0.6rem 1rem;
     gap: 0.4rem;
+  }
+  nav {
+    max-width: 100%;
   }
   nav ul {
     overflow-x: auto;
@@ -1019,7 +1068,7 @@ figcaption {
 .bar {
   height: 100%;
   border-radius: 0 3px 3px 0;
-  transition: width 0.45s var(--ease);
+  transition: width calc(0.45s * var(--motion)) var(--ease);
 }
 .bar-track.a .bar {
   background: var(--compare-a);
@@ -1028,7 +1077,7 @@ figcaption {
   background: var(--compare-b);
 }
 .bar-track .bar.missing {
-  background: repeating-linear-gradient(45deg, #ece8e1 0 3px, #b9b0a2 3px 4.5px);
+  background: repeating-linear-gradient(45deg, var(--missing-bg) 0 3px, var(--missing-bar-line) 3px 4.5px);
 }
 .bar-value {
   flex: none;
@@ -1049,7 +1098,7 @@ figcaption {
   width: 2px;
   margin-left: -1px;
   background: var(--ink);
-  transition: left 0.45s var(--ease);
+  transition: left calc(0.45s * var(--motion)) var(--ease);
 }
 .gap {
   grid-column: 2;
@@ -1105,9 +1154,9 @@ figcaption {
   fill: var(--ink-2);
 }
 .scatter .dots circle {
-  fill: #3b528b;
+  fill: var(--dot-fill);
   fill-opacity: 0.38;
-  transition: transform 0.45s var(--ease);
+  transition: transform calc(0.45s * var(--motion)) var(--ease);
 }
 .scatter .fit {
   stroke: var(--ink);
@@ -1115,11 +1164,11 @@ figcaption {
   stroke-dasharray: 6 4;
 }
 .scatter .special {
-  transition: transform 0.45s var(--ease);
+  transition: transform calc(0.45s * var(--motion)) var(--ease);
 }
 .scatter .special circle {
   fill: var(--accent);
-  stroke: #fff;
+  stroke: var(--halo);
   stroke-width: 2;
 }
 .scatter .special.b circle {
@@ -1159,7 +1208,7 @@ figcaption {
 .locator {
   background: var(--panel);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   padding: 1rem 1.1rem;
 }
 .locator .us-map .county-selected .line {
@@ -1208,11 +1257,11 @@ figcaption {
   height: auto;
   max-height: 78vh;
   touch-action: manipulation;
-  background: #f1ede6;
-  border-radius: 8px;
+  background: var(--map-bg);
+  border-radius: var(--radius-lg);
 }
 .nyc-map .area {
-  stroke: var(--bg);
+  stroke: var(--map-line);
   stroke-width: 0.6;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
@@ -1226,7 +1275,7 @@ figcaption {
 }
 .nyc-map .area-selected .halo {
   fill: none;
-  stroke: #fff;
+  stroke: var(--halo);
   stroke-width: 5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -1240,7 +1289,7 @@ figcaption {
 }
 
 .nyc-map .area {
-  transition: opacity 0.5s var(--ease);
+  transition: opacity calc(0.5s * var(--motion)) var(--ease);
 }
 .nyc-map .area.out {
   opacity: 0.28;
@@ -1279,7 +1328,7 @@ figcaption {
   border-bottom: 1px solid var(--rule);
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  transition: opacity calc(0.5s * var(--motion)) var(--ease), transform calc(0.5s * var(--motion)) var(--ease);
 }
 .story-section.shown {
   opacity: 1;
@@ -1329,7 +1378,7 @@ figcaption {
   display: flex;
   flex-direction: column;
   padding: 1rem 1.1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
   border: 1px solid var(--rule);
   border-top: 4px solid var(--compare-a);
@@ -1338,7 +1387,7 @@ figcaption {
   border-top-color: var(--compare-b);
 }
 .duo-num {
-  font-family: var(--serif);
+  font-family: var(--num);
   font-weight: 700;
   font-size: clamp(2.4rem, 1.8rem + 2vw, 3.4rem);
   line-height: 1;
@@ -1360,7 +1409,7 @@ figcaption {
 }
 .duo-gap span {
   display: block;
-  font-family: var(--serif);
+  font-family: var(--num);
   font-size: 1.6rem;
   font-weight: 700;
   color: var(--accent);
@@ -1396,7 +1445,7 @@ figcaption {
   width: calc(var(--f, 0) * (100% - 8.5rem));
   height: 14px;
   min-width: 1px;
-  background: var(--region, #3b528b);
+  background: var(--region, var(--region-1));
   border-radius: 0 2px 2px 0;
   flex: none;
 }
@@ -1412,19 +1461,19 @@ figcaption {
   font-size: 0.78rem;
 }
 .r-east {
-  --region: #3b528b;
+  --region: var(--region-1);
 }
 .r-southeast {
-  --region: #21918c;
+  --region: var(--region-2);
 }
 .r-south {
-  --region: #a8401a;
+  --region: var(--region-3);
 }
 .r-central {
-  --region: #7a5195;
+  --region: var(--region-4);
 }
 .r-other {
-  --region: #a39b8f;
+  --region: var(--region-5);
 }
 .region-key {
   display: flex;
@@ -1653,7 +1702,7 @@ figcaption {
 
 /* ---------- View change ---------- */
 .page {
-  animation: page-in 0.35s var(--ease) both;
+  animation: page-in calc(0.35s * var(--motion)) var(--ease) both;
 }
 @keyframes page-in {
   from {
@@ -1702,12 +1751,12 @@ figcaption {
   bottom: 1.25rem;
   transform: translateX(-50%);
   width: min(560px, calc(100vw - 1.5rem));
-  background: var(--ink);
-  color: #f6f1ea;
-  border-radius: 10px;
-  box-shadow: 0 12px 40px rgb(20 15 10 / 30%);
+  background: var(--tour-bg);
+  color: var(--tour-ink);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--tour-shadow);
   padding: 1rem 1.15rem 0.9rem;
-  animation: tour-in 0.35s var(--ease) both;
+  animation: tour-in calc(0.35s * var(--motion)) var(--ease) both;
 }
 @keyframes tour-in {
   from {
@@ -1724,23 +1773,23 @@ figcaption {
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: rgb(255 255 255 / 22%);
-  transition: background 0.3s var(--ease);
+  background: var(--tour-track);
+  transition: background calc(0.3s * var(--motion)) var(--ease);
 }
 .tour-progress span.on {
-  background: #f0a57f;
+  background: var(--tour-accent);
 }
 .tour-count {
   margin: 0;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #d9cfc3;
+  color: var(--tour-muted);
 }
 .tour-title {
   font-size: 1.25rem;
   margin: 0.2rem 0 0.25rem;
-  color: #fff;
+  color: var(--tour-ink);
 }
 .tour-text {
   margin: 0 0 0.75rem;
@@ -1755,25 +1804,25 @@ figcaption {
 }
 .tour-buttons button {
   background: transparent;
-  color: #f6f1ea;
-  border-color: rgb(255 255 255 / 35%);
+  color: var(--tour-ink);
+  border-color: var(--tour-line);
   font-size: 0.85rem;
   min-height: 34px;
 }
 .tour-buttons button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 10%);
+  background: var(--tour-hover);
 }
 .tour-buttons button:disabled {
   opacity: 0.4;
 }
 .tour-buttons .primary {
-  background: #f6f1ea;
-  color: var(--ink);
-  border-color: #f6f1ea;
+  background: var(--tour-ink);
+  color: var(--tour-bg);
+  border-color: var(--tour-ink);
 }
 .tour-buttons .primary:hover:not(:disabled) {
-  background: #fff;
-  color: var(--ink);
+  background: var(--tour-primary-hover);
+  color: var(--tour-bg);
 }
 @media (min-width: 901px) {
   /* wide screens: keep the card off the middle of the map */
@@ -1795,6 +1844,6 @@ figcaption {
   margin-left: auto;
 }
 .tour :focus-visible {
-  outline: 2px solid #f0a57f;
+  outline: 2px solid var(--tour-accent);
   outline-offset: 2px;
 }

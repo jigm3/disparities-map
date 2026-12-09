@@ -24,6 +24,8 @@
           about: ['counties.json', 'about.json', 'report.json', 'nyc-nta.json', 'nyc-uhf.json'],
         }
         var q = new URLSearchParams(location.search)
+        // A non-default ?style= keeps the static shell hidden until its stylesheet is in (src/styles/active.ts).
+        if (q.get('style') && q.get('style') !== 'default') document.documentElement.setAttribute('data-style-pending', '')
         var list = files[q.get('view') || 'map'] || files.map
         if (q.get('view') === 'nyc' && q.get('ng') === 'tract') list = list.concat(['nyc-tract.json', 'queens-tracts.topo.json'])
         var out = (window.__dataPrefetch = {})

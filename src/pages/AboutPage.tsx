@@ -13,6 +13,7 @@ import { load, loadCounties, loadNta, loadUhf } from '../lib/data'
 import { hrefFor } from '../lib/url'
 import { lowerFirst } from '../lib/format'
 import { ErrorState, Skeleton, useAsync } from '../components/ui'
+import { activeTheme } from '../styles/active'
 
 interface AboutData {
   places: { name: string; description: string; attribution: string; updated: string }
@@ -453,8 +454,8 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
           </li>
           <li>
             <strong>Map colors.</strong> Places are split into seven groups with about the same number of places in each (quantiles), so every color is
-            used about equally. “Compared with US” mode colors each place by how far it is above or below the national figure instead, with orange for
-            worse and purple for better.
+            used about equally. “Compared with US” mode colors each place by how far it is above or below the national figure instead, with {activeTheme.words.worse} for
+            worse and {activeTheme.words.better} for better.
           </li>
           <li>
             <strong>Trend line.</strong> The Explore view fits a straight line by ordinary least squares, counting every county once regardless of its

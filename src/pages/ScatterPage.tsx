@@ -7,6 +7,7 @@ import { regression, describeR } from '../lib/insights'
 import { UsMap } from '../components/UsMap'
 import { MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useWidth, CountySearch } from '../components/ui'
 import { useCountyData } from './MapPage'
+import { tok } from '../styles/active'
 
 export default function ScatterPage() {
   const { data, error, loading } = useCountyData()
@@ -86,7 +87,7 @@ function ScatterView({ data, topo }: { data: CountyData; topo: Topo }) {
   const byId = new Map(data.counties.map((c) => [c.id, c]))
   const labelled = [...special].map(([id, kind]) => ({ c: byId.get(id), kind })).filter((s) => s.c && s.c.values[xi] !== null && s.c.values[yi] !== null)
 
-  const locatorFill = useCallback(() => '#e4ddd2', [])
+  const locatorFill = useCallback(() => tok('--context-fill'), [])
 
   return (
     <div className="page" data-ready="true">

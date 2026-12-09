@@ -1,0 +1,375 @@
+/* Blueprint — a surveyor's drawing.
+   Cyanotype blue with a drafting grid, white linework, condensed uppercase lettering, panels drawn
+   as title blocks with corner ticks, dashed construction lines, monospace figures.
+   Motion: a left-to-right "drawing" wipe as each page appears. */
+@import '@fontsource/barlow-condensed/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
+:root[data-style='blueprint'] {
+  & body {
+    font-size: 17px;
+    letter-spacing: 0.01em;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgb(255 255 255 / 9%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 9%) 1px, transparent 1px),
+      linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  & a {
+    color: var(--accent);
+  }
+  & :focus-visible {
+    outline-style: dashed;
+  }
+
+  & .site-header {
+    border-bottom: 2px solid var(--ink);
+    backdrop-filter: none;
+  }
+  & .brand {
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  & .brand-mark {
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    outline: 0;
+    border: 2px solid var(--ink);
+    background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink));
+    background-size: 2px 100%, 100% 2px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  & nav a {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 0;
+    color: var(--ink-2);
+  }
+  & nav a:hover {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  & nav a[aria-current='page'] {
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  & .page {
+    animation-name: blueprint-draw;
+    animation-duration: calc(0.6s * var(--motion));
+  }
+  & .page-head {
+    max-width: none;
+  }
+  & .kicker,
+  & .details-kicker {
+    letter-spacing: 0.22em;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  & .kicker::before {
+    content: '◇ ';
+  }
+  & .takeaway {
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.6rem);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    max-width: 30em;
+  }
+  & .takeaway-note,
+  & .dek {
+    font-size: 1.1rem;
+  }
+
+  & .controls {
+    border-top: 1px dashed var(--rule-strong);
+    border-bottom: 1px dashed var(--rule-strong);
+  }
+  & .field-label {
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    letter-spacing: 0.16em;
+  }
+  & select,
+  & input[type='text'] {
+    background-color: var(--bg);
+    border: 1.5px solid var(--ink-2);
+    border-radius: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+  }
+  & .segmented label {
+    border-color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    background: transparent;
+  }
+  & .segmented label.on {
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+  & button:not(.link-button, .combo-clear),
+  & .button-link {
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  & button:not(.link-button, .combo-clear):hover:not(:disabled),
+  & .button-link:hover {
+    background: var(--ink);
+    color: var(--on-ink);
+    border-color: var(--ink);
+  }
+  & .link-button {
+    color: var(--ink);
+    text-decoration-style: dashed;
+  }
+  & .combo-list {
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+  }
+
+  /* Map in a drawing frame; panels as title blocks with corner ticks */
+  & .map-figure,
+  & .scatter-figure {
+    border: 1.5px solid var(--ink);
+    outline: 1px solid var(--rule-strong);
+    outline-offset: 4px;
+    padding: 0.9rem;
+    margin: 6px;
+  }
+  & .details,
+  & .stat-block,
+  & .locator,
+  & .duo {
+    background: var(--panel);
+    border: 1.5px solid var(--ink);
+    position: relative;
+  }
+  & .details::before,
+  & .details::after,
+  & .stat-block::before,
+  & .duo::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 0 solid var(--accent);
+  }
+  & .details::before,
+  & .stat-block::before,
+  & .duo::before {
+    top: -6px;
+    left: -6px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+  }
+  & .details::after {
+    bottom: -6px;
+    right: -6px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+  }
+  & .details-title {
+    font-size: 1.7rem;
+  }
+  & .big-number {
+    font-weight: 600;
+    font-size: 2.7rem;
+    color: var(--accent);
+  }
+  & .rank-list h2 {
+    font-family: var(--display);
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    letter-spacing: 0.18em;
+    border-bottom: 1px dashed var(--rule-strong);
+    padding-bottom: 0.25rem;
+  }
+  & .rank-list li {
+    border-bottom: 1px dashed var(--rule);
+  }
+  & .num,
+  & .bar-value,
+  & .legend-tick,
+  & .tt-value {
+    font-family: var(--num);
+    letter-spacing: 0;
+  }
+  & .legend-tick,
+  & .bar-value {
+    font-size: 0.72rem;
+  }
+  & .hint {
+    border-left: 2px dashed var(--accent);
+  }
+  & .legend-title {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  & .legend-swatch {
+    outline: 1px solid var(--ink);
+  }
+  & .nyc-map {
+    border: 1px dashed var(--rule-strong);
+    border-radius: 0;
+  }
+  & .tooltip {
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+  & .source-note {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+  }
+
+  & .compare-row {
+    border-top: 1px dashed var(--rule-strong);
+  }
+  & .compare-label h2 {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: var(--display);
+  }
+  & .bar {
+    border-radius: 0;
+  }
+  & .bar-track {
+    height: 18px;
+  }
+  & .bar-value {
+    background: var(--bg);
+  }
+  & .us-tick {
+    background: var(--ink);
+  }
+
+  & .scatter .grid {
+    stroke: var(--rule);
+  }
+  & .scatter .fit {
+    stroke: var(--ink);
+    stroke-dasharray: 10 4 2 4;
+  }
+  & .scatter .dots circle {
+    fill-opacity: 0.5;
+  }
+  & .scatter .tick {
+    font-family: var(--num);
+  }
+
+  & .story {
+    max-width: 780px;
+  }
+  & .story-hero h1 {
+    font-size: clamp(2.6rem, 1.6rem + 4vw, 4.6rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  & .story-hero {
+    border-bottom: 1.5px solid var(--ink);
+  }
+  & .story-section {
+    border-bottom: 1px dashed var(--rule-strong);
+  }
+  & .story-section > p {
+    font-size: 1.22rem;
+    line-height: 1.55;
+  }
+  & .story-num {
+    font-family: var(--num) !important;
+    color: var(--accent) !important;
+  }
+  & .story-num::before {
+    content: 'SHEET ';
+  }
+  & .duo {
+    border-top: 6px solid var(--compare-a);
+  }
+  & .duo.b {
+    border-top-color: var(--compare-b);
+  }
+  & .duo-num {
+    font-weight: 600;
+  }
+  & .group-bar {
+    border-radius: 0;
+  }
+  & .code-list table {
+    background: var(--panel);
+    border: 1.5px solid var(--ink);
+  }
+
+  & .site-footer {
+    border-top: 1.5px solid var(--ink);
+    letter-spacing: 0.02em;
+  }
+
+
+  /* The tour card keeps its own button colors whatever this style does to buttons */
+  & .tour .tour-buttons button,
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: transparent;
+    color: var(--tour-ink);
+    border: 1px solid var(--tour-line);
+    box-shadow: none;
+    transform: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  & .tour .tour-buttons button:hover:not(:disabled) {
+    background: var(--tour-hover);
+  }
+  & .tour .tour-buttons .primary,
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-ink);
+    color: var(--tour-bg);
+    border-color: var(--tour-ink);
+  }
+  & .tour .tour-buttons .primary:hover:not(:disabled) {
+    background: var(--tour-primary-hover);
+  }
+  @media (max-width: 600px) {
+    & .map-figure {
+      padding: 0.35rem;
+      margin: 4px;
+    }
+    & nav a {
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+    }
+  }
+}
+
+@keyframes blueprint-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

@@ -1,11 +1,15 @@
-import { interpolateViridis, interpolatePuOr, scaleQuantile, scaleDiverging, quantile, extent, max } from 'd3'
+import { scaleQuantile, scaleDiverging, quantile, extent, max } from 'd3'
 import type { Measure } from './data'
+import { activeTheme } from '../styles/active'
 
 export const MISSING_FILL = 'url(#hatch-missing)'
 export const N_CLASSES = 7
 
-/** Viridis, reversed so low = pale yellow and high = deep purple. Trimmed at both ends so the palest class is still visible on off-white. */
-export const sequentialColors = Array.from({ length: N_CLASSES }, (_, i) => interpolateViridis(0.95 - (i / (N_CLASSES - 1)) * 0.9))
+/**
+ * The active style's sequential ramp in 7 classes, lowest first. Default: viridis, reversed so low =
+ * pale yellow and high = deep purple, trimmed at both ends so the palest class still shows on off-white.
+ */
+export const sequentialColors = Array.from({ length: N_CLASSES }, (_, i) => activeTheme.sequential(i / (N_CLASSES - 1)))
 
 export interface ColorScale {
   kind: 'value' | 'diff'
@@ -30,9 +34,9 @@ export function quantileScale(values: (number | null)[]): ColorScale {
 }
 
 /**
- * Diverging scale for "above or below the US value". Purple–orange (PuOr) is
- * colorblind-safe. Orange = worse than the US, purple = better, so the meaning
- * stays the same whether higher values are good or bad.
+ * Diverging scale for "above or below the US value", from the active style's colorblind-safe
+ * diverging ramp (default: purple–orange PuOr; orange = worse than the US, purple = better), so the
+ * meaning stays the same whether higher values are good or bad.
  */
 export function divergingScale(values: (number | null)[], us: number, m: Measure): ColorScale {
   const diffs = values.filter((v): v is number => v !== null).map((v) => v - us)
@@ -40,7 +44,7 @@ export function divergingScale(values: (number | null)[], us: number, m: Measure
   const abs = diffs.map(Math.abs).sort((a, b) => a - b)
   const lim = quantile(abs, 0.98) ?? max(abs) ?? 1
   const sign = m.higherIsBetter ? 1 : -1 // positive t = better
-  const s = scaleDiverging<string>((t) => interpolatePuOr(1 - t)).domain([-lim, 0, lim]).clamp(true)
+  const s = scaleDiverging<string>(activeTheme.diverging).domain([-lim, 0, lim]).clamp(true)
   return {
     kind: 'diff',
     color: (v) => (v === null ? MISSING_FILL : s(sign * (v - us))),

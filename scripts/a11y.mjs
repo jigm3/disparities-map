@@ -42,7 +42,8 @@ const STATES = [
   { name: 'About', query: '?view=about' },
   { name: 'Tour, first step', query: '?tour=0' },
   { name: 'Tour, NYC step', query: '?tour=3' },
-  ...(args.gallery !== 'no' ? [{ name: 'Style gallery', query: '?view=styles', optional: true }] : []),
+  // The /styles/ gallery is its own page (styles/index.html); it embeds every style as a live iframe, which axe also audits
+  ...(args.gallery !== 'no' ? [{ name: 'Style gallery', path: 'styles/', query: '', scroll: true, once: true }] : []),
 ]
 
 const VIEWPORTS = [
@@ -57,7 +58,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 let styles = ['']
 if (args.styles) {
   const page = await browser.newPage()
-  await page.goto(`${base}/?view=styles`)
+  await page.goto(`${base}/styles/`)
   await page.waitForSelector('[data-ready="true"]', { timeout: 15000 }).catch(() => {})
   const names = await page.evaluate(() => (window.__styleNames ?? []).slice())
   await page.close()
@@ -69,10 +70,11 @@ for (const style of styles) {
   for (const vp of VIEWPORTS) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' })
     for (const st of STATES) {
+      if (st.once && style) continue
       const page = await ctx.newPage()
       const sep = st.query ? '&' : '?'
-      const q = style ? `${st.query}${sep}style=${style}` : st.query
-      const resp = await page.goto(`${base}/${q}`, { waitUntil: 'networkidle' })
+      const q = style && !st.once ? `${st.query}${sep}style=${style}` : st.query
+      const resp = await page.goto(`${base}/${st.path ?? ''}${q}`, { waitUntil: st.once ? 'load' : 'networkidle' })
       const ok = await page
         .waitForSelector('[data-ready="true"]', { timeout: 15000 })
         .then(() => true)
@@ -94,10 +96,16 @@ for (const style of styles) {
         })
         await page.waitForTimeout(300)
       }
+      if (st.once) {
+        // every embedded style preview has rendered (same origin, so its document is readable)
+        await page
+          .waitForFunction(() => [...document.querySelectorAll('iframe')].every((f) => f.contentDocument?.querySelector('[data-ready="true"]')), null, { timeout: 60000 })
+          .catch(() => console.warn('gallery: not every preview rendered'))
+      }
       const { violations, incomplete } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze()
-      results.push({ style: style || 'default', state: st.name, query: q, viewport: vp.label, violations, incomplete })
+      results.push({ style: st.once ? 'all' : style || 'default', state: st.name, query: (st.path ?? '') + q, viewport: vp.label, violations, incomplete })
       await page.close()
     }
     await ctx.close()

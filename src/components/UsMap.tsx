@@ -5,6 +5,7 @@ import type { Feature, Geometry } from 'geojson'
 import type { GeometryCollection } from 'topojson-specification'
 import type { Topo } from '../lib/data'
 import { MISSING_FILL } from '../lib/scales'
+import { motion, tok } from '../styles/active'
 
 const W = 975
 const H = 610
@@ -68,7 +69,7 @@ export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, o
     } else {
       paths
         .transition()
-        .duration(400)
+        .duration(motion(400))
         .attr('fill', function () {
           return mapFill(this.dataset.id!)
         })
@@ -93,7 +94,7 @@ export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, o
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     select(g)
       .transition()
-      .duration(compact || reduce ? 0 : 750)
+      .duration(compact || reduce ? 0 : motion(750))
       .ease(easeCubicInOut)
       .attr('transform', t.toString())
   }, [focusState, geo, compact, patternId])
@@ -139,8 +140,8 @@ export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, o
       <defs>
         {/* map-local hatch so it can be counter-scaled when zoomed */}
         <pattern id={patternId} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
-          <rect width="5" height="5" fill="#ece8e1" />
-          <line x1="0" y1="0" x2="0" y2="5" stroke="#a39b8f" strokeWidth="1.6" />
+          <rect width="5" height="5" fill={tok('--missing-bg')} />
+          <line x1="0" y1="0" x2="0" y2="5" stroke={tok('--missing-line')} strokeWidth="1.6" />
         </pattern>
       </defs>
       <g ref={gRef}>

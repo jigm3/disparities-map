@@ -86,6 +86,10 @@ async function main() {
           })
           await page.waitForTimeout(700)
         }
+        // Fixed waits alone raced the scatter dots' transition; also wait until nothing is animating
+        await page
+          .waitForFunction(() => document.getAnimations().filter((a) => a.playState === 'running' && isFinite(Number(a.effect?.getComputedTiming().endTime))).length === 0, null, { timeout: 5000 })
+          .catch(() => {})
         const file = join(out, `${shot.name}-${vp.label}.png`)
         await page.screenshot({ path: file, fullPage: shot.fullPage ?? false })
         written.push(file.replace(process.cwd() + '/', ''))

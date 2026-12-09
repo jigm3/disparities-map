@@ -23,6 +23,8 @@ function goTo(params: Record<string, string>, step: number | null) {
   const qs = new URLSearchParams({ ...params })
   if (params.view === 'map') qs.delete('view')
   if (step !== null) qs.set('tour', String(step))
+  const style = new URLSearchParams(window.location.search).get('style')
+  if (style) qs.set('style', style)
   window.history.replaceState(null, '', `${window.location.pathname}?${qs}`)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }

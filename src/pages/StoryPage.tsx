@@ -16,6 +16,8 @@ const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpp
 import { UsMap } from '../components/UsMap'
 import { NycMap } from '../components/NycMap'
 import { ErrorState, Skeleton, SourceNote, useAsync } from '../components/ui'
+import { activeTheme, tok } from '../styles/active'
+import { highWord } from '../styles/themes'
 
 interface StoryData {
   codeList: {
@@ -93,7 +95,7 @@ function Story({
   const diM = nta.measures[di]
   const nycPair = useMemo(() => pickNycPair(nta, nycTopo), [nta, nycTopo])
   const nycFill = useCallback(
-    (id: string) => (id === nycPair?.a.id ? 'var(--compare-a)' : id === nycPair?.b.id ? 'var(--compare-b)' : '#e4ddd2'),
+    (id: string) => (id === nycPair?.a.id ? tok('--compare-a') : id === nycPair?.b.id ? tok('--compare-b') : tok('--context-fill')),
     [nycPair],
   )
   const countyDiabetes = counties.measures.findIndex((m) => m.id === 'diabetes')
@@ -182,7 +184,7 @@ function Story({
           />
           <figcaption>
             <SourceNote>
-              Life expectancy by county; darker = longer. The two counties are outlined. Source: {sourceLine(leM)}.{' '}
+              Life expectancy by county; {highWord(activeTheme)} = longer. The two counties are outlined. Source: {sourceLine(leM)}.{' '}
               <a href={hrefFor({ view: null, m: 'lifeexp', c: leLo.id, st: null })}>Explore the map</a> ·{' '}
               <a href={hrefFor({ view: 'compare', a: leHi.id, b: leLo.id })}>Compare the two</a>
             </SourceNote>

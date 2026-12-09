@@ -49,7 +49,8 @@ export function navigate(e: MouseEvent<HTMLAnchorElement>, patch: Record<string,
 
 /** Start the guided tour (components/Tour.tsx reads ?tour=<step>). */
 export function startTour() {
-  window.history.pushState(null, '', `${window.location.pathname}?tour=0`)
+  const style = new URLSearchParams(window.location.search).get('style')
+  window.history.pushState(null, '', `${window.location.pathname}?tour=0${style ? `&style=${encodeURIComponent(style)}` : ''}`)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 

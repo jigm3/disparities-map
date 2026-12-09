@@ -8,9 +8,13 @@ import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import './index.css'
 import App from './App.tsx'
+import { applyActiveTheme } from './styles/active'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+// ?style=<id> picks a visual style (src/styles/themes.ts); the default needs no waiting.
+applyActiveTheme().then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 )
