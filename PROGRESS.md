@@ -183,3 +183,20 @@ Fixes:
 - `npm test` → `Tests 71 passed (71)`
 - `npm run build` → `✓ built`
 - Screenshots: screenshots/stretch/map-states-desktop.png, map-states-phone.png
+
+## Stretch · PNG export (2026-12-09)
+
+- "↓ Download PNG" under the map (county or state level, value or vs-US mode, any zoom) and on Compare. The export module (`src/lib/exportPng.ts`) is lazy-loaded on click, so it adds nothing to the initial bundle.
+- Map export:
+  - The on-screen SVG is cloned with its computed styles inlined (fill, stroke, vector-effect…), so zoomed borders keep their on-screen width.
+  - It is drawn at 2× on a canvas with the kicker, takeaway title, legend (quantile bins or diverging gradient, plus the missing-data swatch and note), source line and site name.
+- Compare export: redrawn on canvas from the data. Two bars per measure with the US line, value labels on a background patch, the key, title and source line.
+- Fixes found by checking the files:
+  - Zoomed borders came out thick, because vector-effect was not inlined.
+  - The US line ran through value labels.
+  - The sources list repeated "(2020–2024)". This was fixed in the on-page note too.
+- Check: `scripts/check-export.mjs` (Playwright) clicked each button and saved the downloads (2400 px wide):
+  - screenshots/stretch/export-map-county.png
+  - screenshots/stretch/export-map-states-diff.png
+  - screenshots/stretch/export-compare.png
+- `npm test` → 71 passed. `npm run build` → ✓ built.

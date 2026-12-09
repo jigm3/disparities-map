@@ -66,7 +66,7 @@ Use these sources. Record exact URLs and releases in `SOURCES.md`. If a source h
 
 ## Stretch (only after 0–10 are done)
 
-- [ ] Export the current map or comparison as a PNG with title and source line
+- [x] Export the current map or comparison as a PNG with title and source line
 - [x] State-level toggle (aggregate counties by population weighting, and document the method)
 - [ ] Animated "tour" mode that steps through the story's key comparisons on the map
 - [ ] Census-tract view for Queens using PLACES tract data

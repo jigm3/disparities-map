@@ -207,6 +207,28 @@ export function SourceNote({ children }: { children: ReactNode }) {
   return <p className="source-note">{children}</p>
 }
 
+/** "Download PNG" button: runs an async export and shows progress. */
+export function ExportButton({ onExport, label = 'Download PNG' }: { onExport: () => Promise<void>; label?: string }) {
+  const [busy, setBusy] = useState(false)
+  return (
+    <button
+      type="button"
+      className="export-button"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true)
+        try {
+          await onExport()
+        } finally {
+          setBusy(false)
+        }
+      }}
+    >
+      {busy ? 'Preparing…' : `↓ ${label}`}
+    </button>
+  )
+}
+
 export function Skeleton({ height = 420, label = 'Loading data…' }: { height?: number; label?: string }) {
   return (
     <div className="skeleton" style={{ height }} role="status" aria-live="polite">

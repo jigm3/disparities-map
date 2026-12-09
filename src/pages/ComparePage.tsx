@@ -3,7 +3,7 @@ import type { County, CountyData } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
 import { fmt, lowerFirst } from '../lib/format'
 import { gapSentence } from '../lib/insights'
-import { CountySearch, EmptyState, ErrorState, Skeleton, SourceNote } from '../components/ui'
+import { CountySearch, EmptyState, ExportButton, ErrorState, Skeleton, SourceNote } from '../components/ui'
 import { useCountyData } from './MapPage'
 
 export default function ComparePage() {
@@ -62,7 +62,7 @@ function CompareView({ data }: { data: CountyData }) {
     return gapSentence(data.measures[bi], { name: label(a), v: a.values[bi] }, { name: label(b), v: b.values[bi] })
   }, [a, b, data])
 
-  const sources = [...new Set(data.measures.map((m) => `${m.source} (${m.year})`))]
+  const sources = [...new Set(data.measures.map((m) => (m.source.includes(m.year) ? m.source : `${m.source} (${m.year})`)))]
 
   return (
     <div className="page" data-ready="true">
@@ -145,6 +145,21 @@ function CompareView({ data }: { data: CountyData }) {
               )
             })}
           </ol>
+          <div className="with-export">
+            <ExportButton
+              onExport={async () => {
+                const { exportComparePng } = await import('../lib/exportPng')
+                await exportComparePng({
+                  data,
+                  a,
+                  b,
+                  title: `The widest health gap: ${lowerFirst(headline ?? '')}`,
+                  source: `Sources: ${sources.join('; ')}. Bars on each row share one scale starting at zero; the thin line marks the US value. Gray bar = no estimate.`,
+                  filename: `compare-${a.id}-${b.id}.png`,
+                })
+              }}
+            />
+          </div>
           <SourceNote>
             Sources: {sources.join('; ')}. Bars on each row share one scale starting at zero; the thin line marks the US value. Gray hatching = no estimate.{' '}
             <a href={hrefFor({ view: 'about' })}>About the data</a>

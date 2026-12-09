@@ -7,7 +7,7 @@ import { fmt } from '../lib/format'
 import { rangeTakeaway, vsReference, percentileOf, betterOrWorse, missingSummary } from '../lib/insights'
 import { UsMap } from '../components/UsMap'
 import { Legend } from '../components/Legend'
-import { CountySearch, MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useAsync, useWidth } from '../components/ui'
+import { CountySearch, ExportButton, MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useAsync, useWidth } from '../components/ui'
 
 export const DEFAULT_MEASURE = 'diabetes'
 
@@ -190,7 +190,26 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
               </Tooltip>
             )}
           </div>
-          <figcaption>
+          <figcaption className="with-export">
+            <ExportButton
+              onExport={async () => {
+                const svg = wrapRef.current?.querySelector<SVGSVGElement>('svg.us-map')
+                if (!svg) return
+                const { exportMapPng } = await import('../lib/exportPng')
+                await exportMapPng({
+                  svg,
+                  kicker: `US ${level === 'state' ? 'states' : 'counties'} · ${m.short}`,
+                  title: takeaway,
+                  measure: m,
+                  scale,
+                  missingNote,
+                  refLabel: 'the US',
+                  refValue: us,
+                  source: `${m.label}. Source: ${m.source}, data year ${m.year}. ${level === 'state' && m.stateMethod ? m.stateMethod + ' ' : ''}Gray hatching = no estimate.`,
+                  filename: `${level}-map-${m.id}${mode === 'diff' ? '-vs-us' : ''}.png`,
+                })
+              }}
+            />
             <SourceNote>
               {m.label}. Source: {m.source}, data year {m.year}. Gray hatching = no estimate.{' '}
               {level === 'state' && m.stateMethod ? `${m.stateMethod} ` : m.usMethod ? 'US value is a population-weighted average of counties. ' : ''}
