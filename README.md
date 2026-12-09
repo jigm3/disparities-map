@@ -17,6 +17,8 @@ An interactive look at health differences across US counties and New York City n
 
 Every view's state is kept in the URL (for example `?view=compare&a=28049&b=08097`), so any view can be shared as a link.
 
+**Visual styles.** Seven alternative looks (`broadsheet`, `swiss`, `instrument`, `friendly`, `brutalist`, `glass`, `blueprint`) can be tried on any page with `?style=<id>`; the default is unchanged. All seven are side by side, live, at `/disparities-map/styles/`. Pitches, screenshots and a ranked recommendation: [docs/STYLE-PITCHES.md](docs/STYLE-PITCHES.md).
+
 ![NYC neighborhoods in Queens, colored by diagnosed diabetes among adults](screenshots/round-3/nyc-queens-desktop.png)
 
 ## Run it
@@ -47,6 +49,7 @@ Other commands:
 | `npm run build-data` | Rebuild `public/data/*.json` from `data/raw/` |
 | `npm run screenshot -- --out=screenshots/x` | Capture every view at 1440×900 and 390×844 with Playwright. Set `CHROME_PATH` to a Chrome or Chromium binary. |
 | `node scripts/audit.mjs` | Performance self-audit after `npm run build`: first paint, time until the charts are drawn, bytes per page on a throttled phone and on desktop, bundle and data file sizes. Writes `AUDIT.md`. |
+| `node scripts/style-shots.mjs --out=screenshots/dev/styles` | Screenshot every `?style=` theme on 8 screens, desktop and phone (`--styles=`, `--screens=`, `--docs` for the committed doc images). `npx tsx scripts/style-metrics.ts` prints each style's contrast and color-vision numbers. |
 | `node scripts/check-tour.mjs`, `node scripts/check-export.mjs` | Walk the tour and click every PNG download (needs `npx vite preview --port 4173` running). |
 
 The processed data in `public/data/` is committed, so `npm run dev` and `npm run build` work without downloading anything. Raw files over 25 MB are not committed. `npm run download` re-creates them in `data/raw/large/`.

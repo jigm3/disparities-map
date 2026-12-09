@@ -85,6 +85,11 @@ function card(t: Theme, n: number) {
     width: String(device.width),
     height: String(device.height),
   })
+  // A preview is a picture of the style, not a second copy of the app for keyboards and screen
+  // readers (eight copies would repeat every landmark); the links below open the real thing.
+  frameBox.inert = true
+  frameBox.setAttribute('role', 'img')
+  frameBox.setAttribute('aria-label', `Live preview of the ${screen.label} screen in the ${t.name} style at ${device.label.toLowerCase()} size`)
   frameBox.append(frame)
 
   const seq = Array.from({ length: 7 }, (_, i) => t.sequential(i / 6))

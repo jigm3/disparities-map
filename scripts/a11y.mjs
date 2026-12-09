@@ -5,6 +5,7 @@
  *
  *   npm run build && npm run a11y
  *   npm run a11y -- --styles=all          → also every ?style= theme (see src/styles/)
+ *   npm run a11y -- --only=gallery        → only states whose name contains the text (writes a partial report)
  *
  * CHROME_PATH = Chrome/Chromium binary (optional).
  */
@@ -71,6 +72,7 @@ for (const style of styles) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' })
     for (const st of STATES) {
       if (st.once && style) continue
+      if (args.only && !st.name.toLowerCase().includes(String(args.only).toLowerCase())) continue
       const page = await ctx.newPage()
       const sep = st.query ? '&' : '?'
       const q = style && !st.once ? `${st.query}${sep}style=${style}` : st.query

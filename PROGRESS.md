@@ -361,3 +361,42 @@ Fixes:
 - `npm test` → `Tests 132 passed (132)`
 - `npm run build` → `✓ built`
 - `npm run fact-check` → `372 checks, 0 failed`
+
+## Second pass · Part 4: seven style pitches (2026-12-09)
+
+- **Shared design tokens.** Every color, font stack, radius, shadow, easing curve and a motion multiplier in `src/index.css` is now a custom property. The same values live in `src/styles/themes.ts`, and a test keeps the two identical. Charts read the active style too: map classes, the difference map, the legend, scatter dots, hatching, the locator map and the PNG export.
+- **Seven complete styles**, chosen with `?style=<id>`: `broadsheet`, `swiss`, `instrument`, `friendly`, `brutalist`, `glass`, and the wildcard `blueprint`.
+  - Each has its own fonts (self-hosted Fontsource), palette, layout density, chart treatment and motion, in a scoped stylesheet `src/styles/themes/<id>.css` that loads only when chosen.
+  - The style follows the reader through nav links, the tour and shared links.
+  - A non-default style keeps the page hidden until its stylesheet is in, so there's no flash of the default look.
+- **Default unchanged.** `npm run screenshot` compared with the shots taken before this part: **0 of 28 files differ**, in two runs after the last change.
+  - The screenshot scripts now also wait until no CSS transition is running. A fixed wait sometimes caught the scatter dots mid-move, which flagged a different file on each run.
+- **Contrast and color-vision checks** (`tests/themes.test.ts`, run for every style on every `npm test`):
+  - Text is ≥ 4.5 : 1 on every surface and gradient stop; data marks and focus rings are ≥ 3 : 1.
+  - Under normal vision and simulated protanopia, deuteranopia and tritanopia (Machado 2009, CIEDE2000):
+    - map classes are monotonic in lightness, with adjacent classes ΔE ≥ 5;
+    - worse, same and better are ≥ 15 apart;
+    - compare A and B are ≥ 20 apart;
+    - region colors are ≥ 8 apart.
+  - The numbers per style are in docs/STYLE-PITCHES.md (`npx tsx scripts/style-metrics.ts`).
+- **Gallery:** `/disparities-map/styles/` (`styles/index.html`, `src/gallery/`) shows all seven styles side by side as live, scaled iframes.
+  - Each card has the style's name, concept, map and difference swatches, interface colors, fonts, who it suits, and open links.
+  - It offers 6 screens × desktop or phone, kept in its URL.
+  - No console errors; no sideways scroll at 390px.
+- **Critique-and-fix rounds:** a round 0 from the color tests, then 3 screenshot rounds per style (8 screens × desktop and phone, 112 shots a round). All findings and fixes are logged in docs/STYLE-PITCHES.md. Among the bugs fixed:
+  - phone map grids overlapping the panel;
+  - invisible tour buttons in Blueprint and Glass;
+  - a phone page that scrolled sideways in four styles (measured; now 0 in all seven on 6 screens).
+- **docs/STYLE-PITCHES.md:**
+  - for each style: its concept, who it suits, design notes, strengths and weaknesses, and map and story screenshots at desktop and phone size (32 images, `docs/styles/`, palette-reduced to 2.8 MB);
+  - the measured contrast and color-vision table;
+  - the round log;
+  - a ranked recommendation: 1 Broadsheet, 2 Swiss, 3 Instrument, 4 Friendly, 5 Glass, 6 Blueprint, 7 Brutalist.
+- **Accessibility:** `npm run a11y -- --styles=all` audited **274 page loads**: 17 states × 2 viewports × 8 styles, plus the gallery at both sizes. Result: **0 critical, 0 serious**.
+  - The 2 moderate results were in the gallery (`landmark-unique`: its eight live previews repeated the app's landmarks). Fixed:
+    - each preview is now `inert`, with a labelled `role="img"` wrapper;
+    - the gallery's own header and main are named.
+  - `npm run a11y -- --only=gallery` → 2 loads, 0 issues. docs/A11Y.md holds the full 274-load run; a full rerun follows Part 5.
+- `npm test` → `Tests 347 passed | 1 skipped (348)`. The skip is the default style's region-color check, which is handled in Part 5.
+- `npm run build` → `✓ built` (two pages: the app and styles/)
+- `npm run fact-check` → `372 checks, 0 failed`
