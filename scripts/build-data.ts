@@ -68,6 +68,7 @@ interface MeasureMeta {
   year: string
   definition: string
   usMethod?: string
+  stateMethod?: string
 }
 
 const PLACES_IDS = ['diabetes', 'obesity', 'depression', 'bphigh', 'csmoking', 'access2', 'checkup', 'mhlth'] as const
@@ -455,6 +456,41 @@ async function main() {
   })
   const us = [...usPlaces, usAcs.poverty, usAcs.income, usAcs.uninsured, lifeExp('00000')]
 
+  // ---- State values (stretch: state-level toggle)
+  // PLACES: adult-population-weighted average of the state's county estimates, as for the US value.
+  // ACS and CHR: the publisher's own state estimate (ACS state GEO_IDs, CHR county code 000).
+  const stateIds = [...new Set(rows.map((r) => r.id.slice(0, 2)))].sort()
+  const states = stateIds.map((st) => {
+    const inState = places.filter((r) => r.countyfips.startsWith(st))
+    const placesVals = PLACES_IDS.map((m) => {
+      let w = 0
+      let sum = 0
+      for (const r of inState) {
+        const v = num(r[`${m}_crudeprev`])
+        const ad = num(r.totalpop18plus)
+        if (v === null || ad === null) continue
+        sum += v * ad
+        w += ad
+      }
+      return w > 0 ? round(sum / w) : null
+    })
+    const a = acs(`0400000US${st}`)
+    const first = rows.find((r) => r.id.startsWith(st))!
+    return {
+      id: st,
+      name: first.stateName,
+      abbr: first.state,
+      values: [...placesVals, a.poverty, a.income, a.uninsured, lifeExp(`${st}000`)],
+    }
+  })
+  const stateMethod = (m: MeasureMeta) =>
+    m.source.startsWith('CDC PLACES')
+      ? 'State value = adult-population-weighted average of the state’s county model-based crude prevalence, computed by this site (the county file has no state rows).'
+      : m.source.startsWith('US Census')
+        ? 'State value = the Census Bureau’s published state estimate from the same ACS table.'
+        : 'State value = the state row published in the County Health Rankings 2025 analytic data file.'
+  for (const m of measures) m.stateMethod = stateMethod(m)
+
   // ---- Report: shapes vs data
   const shapeIds = new Set(rows.map((r) => r.id))
   const nameOf = (id: string) => {
@@ -483,6 +519,7 @@ async function main() {
     measures,
     us,
     counties: rows,
+    states,
   })
 
   // ---------------------------------------------------------------------------

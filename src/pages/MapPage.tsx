@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { County, CountyData, Measure, Topo } from '../lib/data'
+import type { County, CountyData, Measure, StateRow, Topo } from '../lib/data'
 import { loadCounties, loadUsTopo } from '../lib/data'
 import { useQuery, hrefFor, navigate } from '../lib/url'
 import { quantileScale, divergingScale } from '../lib/scales'
@@ -42,31 +42,47 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
   const mi = data.measures.findIndex((m) => m.id === mid)
   const m = data.measures[mi]
   const mode = q.get('mode') === 'diff' ? 'diff' : 'value'
-  const selectedId = q.get('c')
+  const level = q.get('geo') === 'state' ? 'state' : 'county'
+  const selectedId = level === 'county' ? q.get('c') : null
   const focusState = q.get('st')
   const us = data.us[mi]
   const byId = useMemo(() => new Map(data.counties.map((c) => [c.id, c])), [data])
   const selected = selectedId ? byId.get(selectedId) ?? null : null
+  const stateById = useMemo(() => new Map(data.states.map((s) => [s.id, s])), [data])
 
-  const values = useMemo(() => data.counties.map((c) => c.values[mi]), [data, mi])
+  const values = useMemo(
+    () => (level === 'state' ? data.states : data.counties).map((c) => c.values[mi]),
+    [data, mi, level],
+  )
   const scale = useMemo(
     () => (mode === 'diff' && us !== null ? divergingScale(values, us, m) : quantileScale(values)),
     [mode, values, us, m],
   )
-  const fill = useCallback((id: string) => scale.color(byId.get(id)?.values[mi] ?? null), [scale, byId, mi])
+  // 5-digit ids are counties, 2-digit ids are the state layer
+  const fill = useCallback(
+    (id: string) => scale.color((id.length === 2 ? stateById.get(id) : byId.get(id))?.values[mi] ?? null),
+    [scale, byId, stateById, mi],
+  )
 
   const takeaway = useMemo(
     () =>
-      rangeTakeaway(
-        m,
-        data.counties.filter((c) => c.values[mi] !== null).map((c) => ({ name: `${c.name}, ${c.state}`, value: c.values[mi]! })),
-      ),
-    [data, m, mi],
+      level === 'state'
+        ? rangeTakeaway(
+            m,
+            data.states.filter((s) => s.values[mi] !== null).map((s) => ({ name: s.name, value: s.values[mi]! })),
+            'US states',
+          )
+        : rangeTakeaway(
+            m,
+            data.counties.filter((c) => c.values[mi] !== null).map((c) => ({ name: `${c.name}, ${c.state}`, value: c.values[mi]! })),
+          ),
+    [data, m, mi, level],
   )
 
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
   const [wrapRef, wrapW] = useWidth<HTMLDivElement>()
-  const hovered = hover ? byId.get(hover.id) : null
+  const hovered = hover && hover.id.length === 5 ? byId.get(hover.id) : null
+  const hoveredState = hover && hover.id.length === 2 ? stateById.get(hover.id) : null
 
   const states = useMemo(() => {
     const s = new Map<string, string>()
@@ -74,16 +90,35 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
     return [...s].sort((a, b) => a[1].localeCompare(b[1]))
   }, [data])
 
-  const missingNote = missingSummary(data, mi)
+  const statesMissing = data.states.filter((s) => s.values[mi] === null).map((s) => s.name)
+  const missingNote =
+    level === 'state'
+      ? statesMissing.length
+        ? `No data: ${statesMissing.join(' and ')}`
+        : 'No data (none missing for this measure)'
+      : missingSummary(data, mi)
 
   return (
     <div className="page" data-ready="true">
       <header className="page-head">
-        <p className="kicker">US counties · {m.short}</p>
+        <p className="kicker">
+          US {level === 'state' ? 'states' : 'counties'} · {m.short}
+        </p>
         <h1 className="takeaway">{takeaway}</h1>
       </header>
 
       <div className="controls" role="group" aria-label="Map controls">
+        <fieldset className="segmented">
+          <legend className="field-label">Show</legend>
+          <label className={level === 'county' ? 'on' : ''}>
+            <input type="radio" name="geo" checked={level === 'county'} onChange={() => setQ({ geo: null }, { replace: true })} />
+            Counties
+          </label>
+          <label className={level === 'state' ? 'on' : ''}>
+            <input type="radio" name="geo" checked={level === 'state'} onChange={() => setQ({ geo: 'state', c: null }, { replace: true })} />
+            States
+          </label>
+        </fieldset>
         <MeasurePicker measures={data.measures} value={mid} onChange={(v) => setQ({ m: v }, { replace: true })} />
         <fieldset className="segmented">
           <legend className="field-label">Color by</legend>
@@ -99,7 +134,7 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
         <CountySearch
           counties={data.counties}
           value={selectedId}
-          onChange={(id) => setQ({ c: id, st: id ? id.slice(0, 2) : focusState })}
+          onChange={(id) => setQ({ c: id, st: id ? id.slice(0, 2) : focusState, geo: null })}
         />
         <label className="field">
           <span className="field-label">Zoom to state</span>
@@ -123,9 +158,13 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
               fill={fill}
               selectedId={selectedId}
               focusState={focusState}
-              ariaLabel={`Map of ${m.label} by US county. ${takeaway} Use the county search to read a single county's value.`}
+              level={level}
+              ariaLabel={`Map of ${m.label} by US ${level}. ${takeaway} ${level === 'state' ? 'The list beside the map gives every state’s value.' : 'Use the county search to read a single county’s value.'}`}
               onHover={(id, pos) => setHover(id && pos ? { id, ...pos } : null)}
-              onSelect={(id) => setQ({ c: id === selectedId ? null : id })}
+              onSelect={(id) =>
+                // a state click drills down to that state's counties
+                id.length === 2 ? setQ({ geo: null, st: id, c: null }) : setQ({ c: id === selectedId ? null : id })
+              }
             />
             {focusState && (
               <button type="button" className="map-reset" onClick={() => setQ({ st: null })}>
@@ -141,23 +180,72 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
                 <div className="tt-sub">{hovered.values[mi] === null ? m.short : vsReference(hovered.values[mi], us, m)}</div>
               </Tooltip>
             )}
+            {hoveredState && hover && (
+              <Tooltip x={hover.x} y={hover.y} containerWidth={wrapW}>
+                <div className="tt-title">{hoveredState.name}</div>
+                <div className="tt-value">{fmt(hoveredState.values[mi], m.unit)}</div>
+                <div className="tt-sub">
+                  {hoveredState.values[mi] === null ? m.short : vsReference(hoveredState.values[mi], us, m)} · click for its counties
+                </div>
+              </Tooltip>
+            )}
           </div>
           <figcaption>
             <SourceNote>
               {m.label}. Source: {m.source}, data year {m.year}. Gray hatching = no estimate.{' '}
-              {m.usMethod ? 'US value is a population-weighted average of counties. ' : ''}
+              {level === 'state' && m.stateMethod ? `${m.stateMethod} ` : m.usMethod ? 'US value is a population-weighted average of counties. ' : ''}
               <a href={hrefFor({ view: 'about' })}>About the data</a>
             </SourceNote>
           </figcaption>
         </figure>
 
         <aside className="details" aria-live="polite">
-          {selected ? (
+          {level === 'state' ? (
+            <StatesDetails data={data} mi={mi} onPick={(id) => setQ({ geo: null, st: id, c: null })} />
+          ) : selected ? (
             <CountyDetails county={selected} data={data} mi={mi} onZoom={() => setQ({ st: selected.id.slice(0, 2) })} onClose={() => setQ({ c: null })} />
           ) : (
             <UsDetails data={data} mi={mi} focusState={focusState} onPick={(id) => setQ({ c: id })} />
           )}
         </aside>
+      </div>
+    </div>
+  )
+}
+
+function StatesDetails({ data, mi, onPick }: { data: CountyData; mi: number; onPick: (id: string) => void }) {
+  const m = data.measures[mi]
+  const ranked = data.states.filter((s) => s.values[mi] !== null).sort((a, b) => b.values[mi]! - a.values[mi]!)
+  const missing = data.states.filter((s) => s.values[mi] === null)
+  const Row = ({ s }: { s: StateRow }) => (
+    <li>
+      <button type="button" className="link-button" onClick={() => onPick(s.id)}>
+        {s.name}
+      </button>
+      <span className="num">{fmt(s.values[mi], m.unit)}</span>
+    </li>
+  )
+  return (
+    <div>
+      <p className="details-kicker">United States</p>
+      <p className="big-number">{fmt(data.us[mi], m.unit)}</p>
+      <p className="details-sub">{m.label}</p>
+      <p className="hint">Click a state to see its counties.</p>
+      <div className="rank-list all-states">
+        <h3>All states, highest first</h3>
+        <ol>
+          {ranked.map((s) => (
+            <Row key={s.id} s={s} />
+          ))}
+        </ol>
+        {missing.length > 0 && (
+          <p className="muted small">
+            No estimate: {missing.map((s) => s.name).join(', ')}.{' '}
+            <a href={hrefFor({ view: 'about' }) + '#missing'} onClick={(e) => navigate(e, { view: 'about' }, '#missing')}>
+              Why?
+            </a>
+          </p>
+        )}
       </div>
     </div>
   )

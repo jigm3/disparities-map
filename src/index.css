@@ -507,6 +507,21 @@ button:hover,
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+.us-map .state-fills {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease);
+}
+.us-map .state-fills.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.us-map .state-fill {
+  cursor: pointer;
+}
+.us-map .state-fill:hover {
+  filter: brightness(1.12);
+}
 .us-map.compact .county {
   cursor: default;
   stroke-width: 0.15;
@@ -1647,4 +1662,10 @@ figcaption {
   background: var(--bg);
   font-size: 0.9rem;
   color: var(--ink-2);
+}
+
+.rank-list.all-states ol {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
 }

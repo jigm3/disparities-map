@@ -432,6 +432,11 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
             in the UHF view it is the Health Department’s own citywide estimate.
           </li>
           <li>
+            <strong>State view.</strong> The map’s “States” option uses one value per state.{' '}
+            {[...new Set(counties.measures.map((m) => m.stateMethod).filter(Boolean))].join(' ')} For PLACES measures, a state where no county
+            has an estimate is left blank.
+          </li>
+          <li>
             <strong>NYC neighborhoods.</strong> {nta.measures[0].aggregation} Census counts are {lowerFirst(ntaExtra[0]?.aggregation ?? '')}
           </li>
           <li>

@@ -161,3 +161,25 @@ Fixes:
 - `npm test` → `Test Files 3 passed (3) · Tests 67 passed (67)`
 - `npm run build` → `✓ built`
 - Pushed to `overnight` only.
+
+## Stretch · State-level toggle (2026-12-09)
+
+- Map › Show: Counties | States (`?geo=state`). A layer of state shapes fades in over the counties (400 ms opacity, with fills on the same d3 transition).
+  - The legend uses quantiles of the 51 state values, and the takeaway title ranks states.
+  - The tooltip gives the state value vs US.
+  - The details panel lists all states, highest first.
+  - Clicking a state drills down to its counties (zoomed).
+- Data: `counties.json` has a new `states` array, plus `measures[].stateMethod`.
+  - PLACES: adult-population-weighted average of the state's counties (`totalpop18plus`).
+  - ACS: the Census Bureau's state rows (GEO_ID 0400000USxx).
+  - Life expectancy: CHR state rows (county code 000).
+  - Kentucky and Pennsylvania are null for PLACES.
+- The method is documented on About › How this site calculates its numbers, in the map's source note and in DECISIONS.md.
+- Tests (+4):
+  - 51 states.
+  - New York diabetes equals the weighted mean recomputed from the raw CSV.
+  - KY and PA are null.
+  - NY income and life expectancy equal the raw ACS and CHR state rows.
+- `npm test` → `Tests 71 passed (71)`
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/stretch/map-states-desktop.png, map-states-phone.png

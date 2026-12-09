@@ -12,6 +12,7 @@ export interface Measure {
   year: string
   definition: string
   usMethod?: string
+  stateMethod?: string
   aggregation?: string
 }
 
@@ -24,11 +25,19 @@ export interface County {
   values: (number | null)[]
 }
 
+export interface StateRow {
+  id: string
+  name: string
+  abbr: string
+  values: (number | null)[]
+}
+
 export interface CountyData {
   generated: string
   measures: Measure[]
   us: (number | null)[]
   counties: County[]
+  states: StateRow[]
 }
 
 export interface NtaRow {

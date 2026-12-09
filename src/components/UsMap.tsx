@@ -22,6 +22,8 @@ export interface UsMapProps {
   ariaLabel: string
   /** small locator maps: no interaction, no transitions */
   compact?: boolean
+  /** 'state': a layer of whole-state shapes (filled via fill(stateFips)) fades in over the counties */
+  level?: 'county' | 'state'
 }
 
 type CountyFeature = Feature<Geometry, { name: string; state: string; stateName: string }> & { id: string }
@@ -41,7 +43,7 @@ export function useCountyFeatures(topo: Topo) {
   }, [topo])
 }
 
-export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, onHover, onSelect, ariaLabel, compact }: UsMapProps) {
+export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, onHover, onSelect, ariaLabel, compact, level = 'county' }: UsMapProps) {
   const geo = useCountyFeatures(topo)
   const svgRef = useRef<SVGSVGElement>(null)
   const gRef = useRef<SVGGElement>(null)
@@ -56,7 +58,7 @@ export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, o
   // Fill colours: d3 transition so measure switches ease over 400 ms.
   useEffect(() => {
     const g = select(gRef.current)
-    const paths = g.selectAll<SVGPathElement, unknown>('path.county')
+    const paths = g.selectAll<SVGPathElement, unknown>('path.county, path.state-fill')
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (firstPaint.current || compact || reduce) {
       paths.attr('fill', function () {
@@ -147,6 +149,13 @@ export function UsMap({ topo, fill, selectedId, highlightIds = [], focusState, o
             <path key={c.id} className="county" data-id={c.id} d={c.d} fill={`url(#${patternId})`} />
           ))}
         </g>
+        {!compact && (
+          <g className={`state-fills${level === 'state' ? ' on' : ''}`} aria-hidden={level !== 'state'}>
+            {geo.states.map((s) => (
+              <path key={s.id} className="state-fill" data-id={s.id} d={s.d} fill={`url(#${patternId})`} />
+            ))}
+          </g>
+        )}
         <path className="state-borders" d={geo.stateMesh} />
         <path className="nation-border" d={geo.nation} />
         {highlights.map((c) => (

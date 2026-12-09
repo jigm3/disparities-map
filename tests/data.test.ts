@@ -179,3 +179,34 @@ describe('story facts come from saved documents', () => {
     expect(story.acsTablesMentionTibetan).toBe(false)
   })
 })
+
+describe('state values (state-level toggle)', () => {
+  const places = csvParse(raw('places_county_2025.csv'))
+  const chr = new Map(csvParse(raw('chr_analytic_data2025.csv')).slice(1).map((r) => [r['5-digit FIPS Code'], r]))
+  const b19013 = raw('acsdt5y2024-b19013_extract.dat').split('\n')
+  const idx = (id: string) => counties.measures.findIndex((m: { id: string }) => m.id === id)
+  const state = (st: string) => counties.states.find((s: { id: string }) => s.id === st)
+
+  it('has 51 states plus DC, each named', () => {
+    expect(counties.states).toHaveLength(51)
+    expect(new Set(counties.states.map((s: { abbr: string }) => s.abbr)).size).toBe(51)
+  })
+  it('PLACES state value = adult-weighted mean of its counties (New York, diabetes)', () => {
+    let s = 0
+    let w = 0
+    for (const r of places.filter((r) => r.countyfips.startsWith('36'))) {
+      s += Number(r.diabetes_crudeprev) * Number(r.totalpop18plus)
+      w += Number(r.totalpop18plus)
+    }
+    expect(state('36').values[idx('diabetes')]).toBeCloseTo(s / w, 1)
+  })
+  it('Kentucky and Pennsylvania PLACES values are null, not zero', () => {
+    for (const st of ['21', '42']) expect(state(st).values[idx('diabetes')]).toBeNull()
+  })
+  it('ACS and CHR state values are the publishers’ own state rows', () => {
+    const head = b19013[0].split('|')
+    const cells = b19013.find((l) => l.startsWith('0400000US36|'))!.split('|')
+    expect(state('36').values[idx('income')]).toBe(Number(cells[head.indexOf('B19013_E001')]))
+    expect(state('36').values[idx('lifeexp')]).toBeCloseTo(Number(chr.get('36000')!['Life Expectancy raw value']), 1)
+  })
+})
