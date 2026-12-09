@@ -265,7 +265,7 @@ function NycView({ topo, nta, uhf, tracts }: { topo: Topo; nta: NtaData; uhf: Uh
                           <tr key={mm.id} className={i === mi ? 'current' : ''}>
                             <th scope="row">{mm.short}</th>
                             <td className="num">
-                              {bw && bw !== 'same' && <span className={`dot ${bw}`} aria-label={`${bw} than NYC`} />}
+                              {bw && bw !== 'same' && <span className={`dot ${bw}`} role="img" aria-label={`${bw} than NYC`} />}
                               {fmt(selected.values[i], mm.unit)}
                             </td>
                             <td className="num muted">{fmt(ds.city[i], mm.unit)}</td>
@@ -287,7 +287,7 @@ function NycView({ topo, nta, uhf, tracts }: { topo: Topo; nta: NtaData; uhf: Uh
               {layer === 'nta' && nta.us[mi] !== null && <p className="muted small">US: {fmt(nta.us[mi], m.unit)}</p>}
               <p className="hint">Hover over or tap a neighborhood to see its value. Click to pin it here.</p>
               <div className="rank-list">
-                <h3>Highest in {focus ?? 'NYC'}</h3>
+                <h2>Highest in {focus ?? 'NYC'}</h2>
                 <ol>
                   {ranked.slice(0, 5).map((r) => (
                     <li key={r.id}>
@@ -298,7 +298,7 @@ function NycView({ topo, nta, uhf, tracts }: { topo: Topo; nta: NtaData; uhf: Uh
                     </li>
                   ))}
                 </ol>
-                <h3>Lowest in {focus ?? 'NYC'}</h3>
+                <h2>Lowest in {focus ?? 'NYC'}</h2>
                 <ol>
                   {ranked
                     .slice(-5)

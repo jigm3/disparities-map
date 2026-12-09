@@ -337,3 +337,27 @@ Fixes:
   - One defensive throw.
 - `npm test` → `Tests 132 passed (132)`
 - `npm run build` → `✓ built`
+
+## Second pass · Part 3: accessibility audit (2026-12-09)
+
+- `npm run a11y` (scripts/a11y.mjs) runs axe-core 4.11 via @axe-core/playwright with tags WCAG 2.0/2.1/2.2 A and AA plus best-practice.
+  - It covers 18 states × 2 viewports (1440×900 and 390×844), with reduced motion.
+  - The states: map default, county pinned, difference from US, state level, state with missing data, county search list open, compare, compare empty, scatter, NYC neighborhoods, NYC neighborhood pinned, Queens tracts, all UHF areas, story (scrolled through so every section is revealed), about, and two tour steps.
+  - The style gallery is added in Part 4.
+  - Log: **docs/A11Y.md**.
+- Round 0 found 2 serious and 18 moderate:
+  - **Serious, `aria-prohibited-attr`.** The better/worse dots in the pinned county's table (and the same pattern on the NYC page) had `aria-label` on a bare `<span>`, so screen readers could drop the label. Fixed with `role="img"`.
+  - **Moderate, `heading-order`.** The rank-list headings ("Highest in …", "All states, highest first") were `<h3>` straight after the page's `<h1>`. They are now `<h2>`, with the same look.
+  - The legend's `aria-label` sat on a `<div>` with no role, which axe flagged as "needs review". It now has `role="group"`.
+- Round 1: **36 loads, 0 critical, 0 serious, 0 moderate, 0 minor.**
+- Results axe could not decide ("needs review"), checked by hand:
+  - **color-contrast:** axe can't compute a background behind the select (arrow gradient) or the legend (overlapping swatches). Measured in the browser against the nearest opaque background:
+    - select and search text: 17.1:1
+    - legend title: 16.3:1
+    - legend sub-text: 6.6:1
+    - legend ticks and diverging labels: 10.6:1
+    - All pass AA.
+  - **label-content-name-mismatch:** the ×, ✕ and ⇄ buttons are symbol-only. WCAG 2.5.3 doesn't count symbols as text, so their aria-labels ("Unpin county", "Swap axes") are correct.
+- `npm test` → `Tests 132 passed (132)`
+- `npm run build` → `✓ built`
+- `npm run fact-check` → `372 checks, 0 failed`

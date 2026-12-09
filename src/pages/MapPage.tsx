@@ -269,7 +269,7 @@ function StatesDetails({ data, mi, onPick }: { data: CountyData; mi: number; onP
       <p className="details-sub">{m.label}</p>
       <p className="hint">Click a state to see its counties.</p>
       <div className="rank-list all-states">
-        <h3>All states, highest first</h3>
+        <h2>All states, highest first</h2>
         <ol>
           {ranked.map((s) => (
             <Row key={s.id} s={s} />
@@ -291,7 +291,7 @@ function StatesDetails({ data, mi, onPick }: { data: CountyData; mi: number; onP
 function RankList({ items, title, mi, unit, onPick }: { items: County[]; title: string; mi: number; unit: Measure['unit']; onPick: (id: string) => void }) {
   return (
     <div className="rank-list">
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       <ol>
         {items.map((c) => (
           <li key={c.id}>
@@ -401,7 +401,7 @@ function CountyDetails({
               <tr key={mm.id} className={i === mi ? 'current' : ''}>
                 <th scope="row">{mm.short}</th>
                 <td className="num">
-                  {bw && bw !== 'same' && <span className={`dot ${bw}`} aria-label={`${bw} than US`} />}
+                  {bw && bw !== 'same' && <span className={`dot ${bw}`} role="img" aria-label={`${bw} than US`} />}
                   {fmt(county.values[i], mm.unit, { short: true })}
                 </td>
                 <td className="num muted">{fmt(data.us[i], mm.unit, { short: true })}</td>

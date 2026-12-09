@@ -20,7 +20,7 @@ interface Props {
 
 export function Legend({ measure, scale, missingNote, reference }: Props) {
   return (
-    <div className="legend" aria-label={`Legend for ${measure.label}`}>
+    <div className="legend" role="group" aria-label={`Legend for ${measure.label}`}>
       <div className="legend-scale">
       {scale.kind === 'value' ? (
         <>
