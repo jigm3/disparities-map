@@ -1,13 +1,14 @@
 import { useMemo } from 'react'
 import type { County, CountyData } from '../lib/data'
+import { loadCounties } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
 import { fmt, lowerFirst } from '../lib/format'
 import { gapSentence } from '../lib/insights'
-import { CountySearch, EmptyState, ExportButton, ErrorState, Skeleton, SourceNote } from '../components/ui'
-import { useCountyData } from './MapPage'
+import { CountySearch, EmptyState, ExportButton, ErrorState, Skeleton, SourceNote, useAsync } from '../components/ui'
 
 export default function ComparePage() {
-  const { data, error, loading } = useCountyData()
+  // No map on this page, so only the county values are loaded (not the 190 kB of shapes).
+  const { data, error, loading } = useAsync(loadCounties)
   if (error) return <ErrorState error={error} />
   if (loading || !data)
     return (
@@ -16,7 +17,7 @@ export default function ComparePage() {
         <Skeleton height={520} label="Loading counties…" />
       </div>
     )
-  return <CompareView data={data[0]} />
+  return <CompareView data={data} />
 }
 
 const label = (c: County) => `${c.name}, ${c.state}`

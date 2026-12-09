@@ -273,6 +273,8 @@ async function buildCountyShapes() {
     }),
   } as GeometryCollection
   ;(topo as Topology & { bbox?: number[] }).bbox = [0, 0, 975, 610]
+  // The client takes county names from counties.json, so the shapes file keeps only ids (~20% smaller).
+  for (const g of counties.geometries) delete (g as { properties?: unknown }).properties
   return { topo, features }
 }
 
@@ -315,13 +317,14 @@ function buildNycShapes(tractFc: FeatureCollection) {
   ) as unknown as Topology
   topo = presimplify(topo, sphericalTriangleArea)
   topo = simplify(topo, simplifyQuantile(topo, 0.35))
-  topo = quantize(topo, 1e5)
+  // 1e4 steps across the NYC extent are ~5 m: under a pixel even at the deepest borough zoom.
+  topo = quantize(topo, 1e4)
   // Tracts in their own file (only the tract view loads it); same lon/lat coordinates, so the
   // client projects them with the projection fitted to the NTA layer.
   let tractTopo = topology({ tract: { type: 'FeatureCollection', features: tractFeatures } as FeatureCollection }, 1e6) as unknown as Topology
   tractTopo = presimplify(tractTopo, sphericalTriangleArea)
   tractTopo = simplify(tractTopo, simplifyQuantile(tractTopo, 0.35))
-  tractTopo = quantize(tractTopo, 1e5)
+  tractTopo = quantize(tractTopo, 1e4) // ~2 m across Queens
   return { topo, ntaFeatures, uhfFeatures, tractFeatures, tractTopo }
 }
 

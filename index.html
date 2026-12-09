@@ -10,9 +10,31 @@
     <meta property="og:description" content="Health differences across US counties and New York City neighborhoods, and what the data leave out." />
     <meta property="og:type" content="website" />
     <title>Hidden in the Average · US health disparities map</title>
+    <script>
+      // Start this page's data downloads now, in parallel with the app's JavaScript,
+      // instead of after it has loaded. src/lib/data.ts picks these up; keep the lists in step with the pages.
+      ;(function () {
+        var nyc = ['nyc.topo.json', 'nyc-nta.json', 'nyc-uhf.json']
+        var files = {
+          map: ['counties.json', 'us-counties.topo.json'],
+          compare: ['counties.json'],
+          scatter: ['counties.json', 'us-counties.topo.json'],
+          nyc: nyc,
+          story: ['story.json', 'counties.json', 'us-counties.topo.json', 'nyc-nta.json', 'nyc.topo.json', 'asian-groups.json'],
+          about: ['counties.json', 'about.json', 'report.json', 'nyc-nta.json', 'nyc-uhf.json'],
+        }
+        var q = new URLSearchParams(location.search)
+        var list = files[q.get('view') || 'map'] || files.map
+        if (q.get('view') === 'nyc' && q.get('ng') === 'tract') list = list.concat(['nyc-tract.json', 'queens-tracts.topo.json'])
+        var out = (window.__dataPrefetch = {})
+        if (window.fetch) list.forEach(function (f) { out[f] = fetch('%BASE_URL%data/' + f) })
+      })()
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Static shell: the header and a loading block paint as soon as the CSS arrives, before the
+         JavaScript runs. React replaces it on mount; keep it in step with the header in src/App.tsx. -->
+    <div id="root"><header class="site-header"><div class="site-header-inner"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Hidden in the Average</span></a><nav aria-label="Main"><ul><li><a href="./">Map</a></li><li><a href="?view=compare">Compare</a></li><li><a href="?view=scatter">Explore</a></li><li><a href="?view=nyc">NYC</a></li><li><a href="?view=story">Story</a></li><li><a href="?view=about">About</a></li></ul></nav></div></header><main id="main"><div class="page"><div class="skeleton" style="height:480px" role="status"><span class="sr-only">Loading…</span><div class="skeleton-shimmer"></div></div></div></main></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

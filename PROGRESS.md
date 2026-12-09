@@ -234,3 +234,21 @@ Fixes:
 - Screenshots: screenshots/stretch/tour-{0..6}-{desktop,phone}.png
 - `npm test` → `Tests 74 passed (74)`
 - `npm run build` → `✓ built`. The tour chunk is 4.0 kB and lazy-loaded.
+
+## Stretch · Lighthouse-style self-audit (2026-12-09)
+
+- `node scripts/audit.mjs` (after `npm run build`) serves dist/ with gzip, as GitHub Pages does. It loads every page 3 times with the cache off, on a Lighthouse-style throttled phone (150 ms RTT, 1.6 Mbps, 4× CPU) and on unthrottled desktop. It records first contentful paint, largest contentful paint, the time until charts are drawn (`data-ready`), bytes and requests, plus the size of every bundle and data file. Results are in **AUDIT.md**, with the before/after table.
+- Findings and fixes (throttled phone):
+  1. First paint waited for the JavaScript. Fixed with a static header and loading block in index.html: FCP 1.3 s → 0.55 s on every page.
+  2. Data downloads waited for the JavaScript. Fixed by starting each page's data files from index.html. Map ready 4.10 → 3.44 s, Story 6.06 → 4.77 s.
+  3. Compare loaded US shapes it doesn't draw: 565 → 354 kB, ready 3.46 → 2.50 s.
+  4. Largest data file (us-counties.topo.json): unused county names removed, 797 → 588 kB raw.
+  5. NYC and tract shapes re-quantized to about 5 m and 2 m: nyc.topo.json 122 → 81 kB gzip.
+- Checks:
+  - The shell's header lines up with the real header (Playwright bounding boxes identical at 1440 and 390 px).
+  - Zoomed NTA and tract maps checked by eye at 2×.
+  - `scripts/check-tour.mjs` and `scripts/check-export.mjs` pass.
+  - `npm run build-data` changed only the 3 shape files.
+- Tests (+2): every file index.html starts downloading exists, and every file loaded through data.ts is on that list.
+- `npm test` → `Tests 76 passed (76)`
+- `npm run build` → `✓ built`

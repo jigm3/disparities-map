@@ -2,7 +2,7 @@
  * Task 1 checks on the pipeline output in public/data/, verified against the raw files.
  * Run `npm run build-data` first (the outputs are committed, so CI can run this directly).
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { csvParse } from 'd3-dsv'
 import { describe, expect, it } from 'vitest'
@@ -235,5 +235,18 @@ describe('Queens census tracts (tract view)', () => {
     for (const row of tr.rows) {
       if (!placesTracts.has(row.id)) ids.forEach((_, i) => expect(row.values[i]).toBeNull())
     }
+  })
+})
+
+describe('early data downloads in index.html', () => {
+  const html = readFileSync(join(root, 'index.html'), 'utf8')
+  const named = [...new Set([...html.matchAll(/'([\w.-]+\.json)'/g)].map((m) => m[1]))]
+  it('names only files that exist in public/data', () => {
+    expect(named.length).toBeGreaterThan(5)
+    for (const f of named) expect(existsSync(join(root, 'public', 'data', f)), f).toBe(true)
+  })
+  it('names every file a page loads through the data.ts loaders', () => {
+    const loaders = readFileSync(join(root, 'src', 'lib', 'data.ts'), 'utf8')
+    for (const m of loaders.matchAll(/load<\w+>\('([\w.-]+\.json)'\)/g)) expect(named, m[1]).toContain(m[1])
   })
 })

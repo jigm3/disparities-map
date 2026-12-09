@@ -99,13 +99,19 @@ export type Topo = Topology<Objects<{}>>
 
 const cache = new Map<string, Promise<unknown>>()
 
+/** Files index.html started downloading before this code loaded (see its inline script). */
+const early = (globalThis as { __dataPrefetch?: Record<string, Promise<Response>> }).__dataPrefetch ?? {}
+
 /** Fetch a file from public/data once; later calls share the same promise. */
 export function load<T>(file: string): Promise<T> {
   if (!cache.has(file)) {
     const url = `${import.meta.env.BASE_URL}data/${file}`
+    const get = () => fetch(url)
+    const started = early[file]
+    delete early[file]
     cache.set(
       file,
-      fetch(url).then((r) => {
+      (started ? started.catch(get) : get()).then((r) => {
         if (!r.ok) throw new Error(`Could not load ${file} (HTTP ${r.status})`)
         return r.json()
       }),
