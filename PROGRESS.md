@@ -150,3 +150,14 @@ Fixes:
 
 - `npm test` → `Test Files 3 passed (3) · Tests 67 passed (67)`
 - `npm run build` → `✓ built`
+
+## Task 10 · Ready for GitHub Pages (2026-12-09)
+
+- `vite.config.ts`: `base` is `/disparities-map/` for `build` and `preview`, `/` for dev. It can be overridden with `BASE_PATH`. Built `dist/index.html` references `/disparities-map/favicon.svg` and `/disparities-map/assets/…`. Data loads through `import.meta.env.BASE_URL`, and no root-absolute paths remain in src/ (grep).
+- Preview under the base path: `npm run screenshot -- --only=map-default,nyc-queens,story,about --out=screenshots/dev` loaded every page (all reached `data-ready`).
+- `.github/workflows/deploy.yml` runs on push to main and on manual dispatch: `npm ci`, then `npm test`, then `npm run build` with BASE_PATH=/<repo>/, then upload-pages-artifact and deploy-pages. Valid YAML. It will not run until `overnight` is merged into `main` and Pages is set to "GitHub Actions".
+- CI simulation: a fresh `git clone` of the committed tree in a scratch folder. `npm ci` → added 150 packages, `npm test` → 67 passed, `npm run build` → ✓ built. This shows CI needs no gitignored files.
+- `README.md`: what it is, two screenshots (screenshots/round-3/map-default-desktop.png, nyc-queens-desktop.png), how to run, deploying, data sources, limitations.
+- `npm test` → `Test Files 3 passed (3) · Tests 67 passed (67)`
+- `npm run build` → `✓ built`
+- Pushed to `overnight` only.

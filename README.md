@@ -1,0 +1,77 @@
+# Hidden in the Average
+
+An interactive look at health differences across US counties and New York City neighborhoods. It is built from public data by CDC, the Census Bureau, the NYC Health Department and County Health Rankings. It also shows what that data can't show: the health of small communities that the statistics fold into larger groups.
+
+![The US county map, colored by diagnosed diabetes among adults](screenshots/round-3/map-default-desktop.png)
+
+## What's in it
+
+| View | What it does |
+|---|---|
+| **Map** | Every US county colored by one of 12 measures. Measures include CDC PLACES estimates (diabetes, obesity, depression, high blood pressure, smoking, uninsured adults 18–64, annual checkup, frequent mental distress), Census poverty, income and insurance, and life expectancy. Color by value (quantiles) or by difference from the US. Zoom to a state, search or tap a county to pin it. |
+| **Compare** | Two counties side by side on every measure, with the US value marked. |
+| **Explore** | A scatter plot of any two measures across counties, with a trend line, its correlation, and a locator map. |
+| **NYC** | Queens and all five boroughs by neighborhood, at two levels. 262 Neighborhood Tabulation Areas use CDC PLACES census-tract estimates aggregated by this project. 42 United Hospital Fund areas use the NYC Community Health Survey. |
+| **Story** | *Hidden in the Average*: a short data story. It goes from county gaps to neighborhood gaps to the Asian groups the Census Bureau counts in Queens, and asks whether "Tibetan" is one of them. |
+| **About** | CDC's definition of each measure, how PLACES estimates are modeled and their limits, missing data, data years and full citations. |
+
+Every view's state is kept in the URL (for example `?view=compare&a=28049&b=08097`), so any view can be shared as a link.
+
+![NYC neighborhoods in Queens, colored by diagnosed diabetes among adults](screenshots/round-3/nyc-queens-desktop.png)
+
+## Run it
+
+Needs Node 22 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:5173/.
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit and data tests (Vitest): raw-file checksums, county coverage, spot checks against the raw files, formatting and statistics helpers |
+| `npm run build` | Type-check and build the static site into `dist/` (served under `/disparities-map/`) |
+| `npm run preview` | Serve the built site at http://localhost:4173/disparities-map/ |
+| `npm run download` | Re-download every raw source into `data/raw/` and update `data/raw/manifest.json` |
+| `npm run build-data` | Rebuild `public/data/*.json` from `data/raw/` |
+| `npm run screenshot -- --out=screenshots/x` | Capture every view at 1440×900 and 390×844 with Playwright. Set `CHROME_PATH` to a Chrome or Chromium binary. |
+
+The processed data in `public/data/` is committed, so `npm run dev` and `npm run build` work without downloading anything. Raw files over 25 MB are not committed. `npm run download` re-creates them in `data/raw/large/`.
+
+## Deploying
+
+`.github/workflows/deploy.yml` tests, builds and publishes the site to GitHub Pages on every push to `main`. Turn it on once under **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site is then served at `https://<user>.github.io/disparities-map/`. For a custom domain or a renamed repository, set `BASE_PATH` (see `vite.config.ts`).
+
+## Data sources
+
+Full details, exact URLs and download dates are in [SOURCES.md](SOURCES.md). Per-file sizes, row counts and SHA-256 checksums are in `data/raw/manifest.json`.
+
+- **CDC PLACES, 2025 release**: model-based county and census-tract estimates, mostly from 2023 BRFSS survey data
+- **US Census Bureau, American Community Survey 2020–2024 5-year estimates**: tables B02015, B02018, B17001, B19013 and B27001, via the keyless table-based Summary File
+- **US Census Bureau, 2024 ACS Code Lists** and **2024 cartographic boundary files**
+- **NYC Department of Health and Mental Hygiene, Environment & Health Data Portal**: Community Health Survey and other neighborhood indicators
+- **NYC Department of City Planning**: 2020 Neighborhood Tabulation Areas and the tract-to-NTA equivalency
+- **County Health Rankings & Roadmaps, 2025**: life expectancy
+- Quoted documents: HHS Office of Minority Health, "Asian American Health", and OMB's 2024 revision of Statistical Policy Directive No. 15 (Federal Register)
+
+## Limitations
+
+- **PLACES numbers are model-based estimates, not direct measurements.** CDC says they should not be used to rank the overall health of places, to track change over time, or to evaluate local programs. Small areas have wide confidence intervals. This site shows point estimates.
+- **Crude, not age-adjusted.** Places with older residents show more age-related conditions. Crude rates are used so counties and census tracts are on the same footing; CDC publishes age-adjusted rates for counties only.
+- **Kentucky and Pennsylvania have no PLACES estimates** in the 2025 county file. CDC's 2023 BRFSS documentation says the two states could not collect enough data to be included in that year's public data set. They are shown as missing, not filled in. Life expectancy is also missing for some counties.
+- **No breakdown by race or ethnicity.** PLACES does not provide one, and neither does the NYC neighborhood data used here. The story can count Asian groups in Queens (from the Census Bureau), but no source used here reports health measures for those groups. In particular, there are no figures for Tibetan or other Himalayan communities.
+- **Census estimates have margins of error**, which are large for small groups. The story shows them.
+- **NYC neighborhood PLACES values** are this project's adult-population-weighted aggregation of CDC's census-tract estimates, not a CDC product.
+- **Mixed years.** Data years differ by source and measure; each one is listed on the About page.
+
+## Project notes
+
+`TASKS.md` is the build checklist. `PROGRESS.md` holds evidence for each step. `DECISIONS.md` records judgment calls, and `BLOCKERS.md` records what could not be done and the workaround.
