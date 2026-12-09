@@ -5,7 +5,7 @@ import { useQuery, hrefFor } from '../lib/url'
 import { fmt, fmtTick, lowerFirst } from '../lib/format'
 import { regression, describeR } from '../lib/insights'
 import { UsMap } from '../components/UsMap'
-import { MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useWidth } from '../components/ui'
+import { MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useWidth, CountySearch } from '../components/ui'
 import { useCountyData } from './MapPage'
 
 export default function ScatterPage() {
@@ -101,6 +101,7 @@ function ScatterView({ data, topo }: { data: CountyData; topo: Topo }) {
           ⇄
         </button>
         <MeasurePicker measures={data.measures} value={yid} onChange={(v) => setQ({ y: v }, { replace: true })} label="Vertical axis (y)" />
+        <CountySearch counties={data.counties} value={selectedId} label="Highlight a county" onChange={(id) => setQ({ c: id }, { replace: true })} />
       </div>
 
       <div className="scatter-layout">

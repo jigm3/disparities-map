@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { Measure, NtaData, Topo, UhfData } from '../lib/data'
+import type { County, Measure, NtaData, Topo, UhfData } from '../lib/data'
 import { loadNta, loadNycTopo, loadUhf } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
 import { quantileScale, divergingScale } from '../lib/scales'
@@ -7,7 +7,7 @@ import { fmt } from '../lib/format'
 import { rangeTakeaway, vsReference, betterOrWorse } from '../lib/insights'
 import { NycMap } from '../components/NycMap'
 import { Legend } from '../components/Legend'
-import { MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useAsync, useWidth } from '../components/ui'
+import { CountySearch, MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useAsync, useWidth } from '../components/ui'
 
 export default function NycPage() {
   const { data, error, loading } = useAsync(() => Promise.all([loadNycTopo(), loadNta(), loadUhf()]))
@@ -54,6 +54,15 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
   const city = ds.city[mi]
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows])
   const selected = byId.get(q.get('nc') ?? '') ?? null
+
+  // Neighborhoods in the shape the search box expects (borough shown where a county shows its state)
+  const searchItems: County[] = useMemo(
+    () =>
+      rows
+        .filter((r) => r.residential)
+        .map((r) => ({ id: r.id, name: r.name, state: r.borough, stateName: r.borough, pop: null, values: r.values })),
+    [rows],
+  )
 
   const inView = useMemo(() => rows.filter((r) => r.residential && (!focus || r.borough === focus)), [rows, focus])
   const scale = useMemo(() => {
@@ -130,6 +139,16 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
             All five boroughs
           </label>
         </fieldset>
+        <CountySearch
+          counties={searchItems}
+          value={selected?.id ?? null}
+          label="Find a neighborhood"
+          placeholder="Type a neighborhood…"
+          onChange={(id) => {
+            const r = id ? byId.get(id) : null
+            setQ({ nc: id, nz: r && focus && r.borough !== focus ? 'all' : q.get('nz') }, { replace: true })
+          }}
+        />
       </div>
 
       <div className="map-layout">

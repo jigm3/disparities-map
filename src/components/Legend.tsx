@@ -3,6 +3,7 @@ import type { Measure } from '../lib/data'
 import type { ColorScale } from '../lib/scales'
 import { fmt, fmtTick } from '../lib/format'
 import { MissingSwatch } from './HatchDefs'
+import { hrefFor, navigate } from '../lib/url'
 
 function diffLabel(v: number, m: Measure): string {
   if (m.unit === 'percent') return `${v.toFixed(1)} pts`
@@ -60,7 +61,13 @@ export function Legend({ measure, scale, missingNote, reference }: Props) {
       )}
       </div>
       <div className="legend-missing">
-        <MissingSwatch /> <span>{missingNote}</span>
+        <MissingSwatch />{' '}
+        <span>
+          {missingNote}.{' '}
+          <a href={hrefFor({ view: 'about' }) + '#missing'} onClick={(e) => navigate(e, { view: 'about' }, '#missing')}>
+            Why?
+          </a>
+        </span>
       </div>
     </div>
   )

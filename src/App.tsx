@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { useQuery, hrefFor } from './lib/url'
+import { useQuery, hrefFor, navigate } from './lib/url'
 import { GlobalDefs } from './components/HatchDefs'
 import { Skeleton } from './components/ui'
 import { MapPage } from './pages/MapPage'
@@ -15,7 +15,7 @@ export const VIEWS = [
   { id: 'compare', label: 'Compare', title: 'Compare two counties' },
   { id: 'scatter', label: 'Explore', title: 'Scatter explorer' },
   { id: 'nyc', label: 'NYC', title: 'NYC neighborhoods' },
-  { id: 'story', label: 'Story', title: 'Hidden in the Average' },
+  { id: 'story', label: 'Story', title: 'A data story' },
   { id: 'about', label: 'About', title: 'About the data' },
 ] as const
 type ViewId = (typeof VIEWS)[number]['id']
@@ -93,9 +93,4 @@ export default function App() {
 }
 
 /** Client-side navigation that keeps shared state (measure, county) in the query string. */
-function navigate(e: React.MouseEvent<HTMLAnchorElement>, patch: Record<string, string | null>) {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-  e.preventDefault()
-  window.history.pushState(null, '', hrefFor(patch))
-  window.dispatchEvent(new PopStateEvent('popstate'))
-}
+

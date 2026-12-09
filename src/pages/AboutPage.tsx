@@ -7,7 +7,7 @@
  * marks is verbatim from the linked CDC pages (read 2026-12-09); those pages
  * refused scripted downloads, see BLOCKERS.md.
  */
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { CountyData, Measure, NtaData, UhfData } from '../lib/data'
 import { load, loadCounties, loadNta, loadUhf } from '../lib/data'
 import { hrefFor } from '../lib/url'
@@ -178,6 +178,12 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
   addYears(counties.measures, 'US counties')
   addYears(nta.measures, 'NYC neighborhoods (262 NTAs, from census tracts)')
   addYears(uhf.measures, 'NYC neighborhoods (42 UHF areas)')
+
+  // Arriving from a "Why?" link (?view=about#missing): scroll to that section once it exists
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [])
 
   const fileFor = (name: string) => about.files.find((f) => f.file === name)
   const dl = fileFor('places_county_2025.csv')?.downloaded

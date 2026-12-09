@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore, type MouseEvent } from 'react'
 
 /**
  * App state lives in the query string so every view is shareable:
@@ -34,6 +34,14 @@ export function useQuery(): [URLSearchParams, (patch: Record<string, string | nu
 }
 
 /** Build an href for a link that keeps the current shared state (measure, county). */
+/** Client-side navigation for in-app links (lets modified clicks open a new tab as usual). */
+export function navigate(e: MouseEvent<HTMLAnchorElement>, patch: Record<string, string | null>, hash = '') {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+  e.preventDefault()
+  window.history.pushState(null, '', hrefFor(patch) + hash)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 export function hrefFor(patch: Record<string, string | null>): string {
   const next = new URLSearchParams(window.location.search)
   for (const [k, v] of Object.entries(patch)) {

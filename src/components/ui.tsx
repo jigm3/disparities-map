@@ -55,7 +55,7 @@ export function CountySearch({
   value,
   onChange,
   label = 'Find a county',
-  placeholder = 'Type a county or state…',
+  placeholder = 'County or state…',
 }: {
   counties: County[]
   value: string | null

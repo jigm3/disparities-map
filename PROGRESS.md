@@ -91,3 +91,31 @@
   - Data-years rows were split per ACS table. They are now grouped by publisher.
   - A DOHMH source string repeated "Bureau of Vital Statistics". It is now de-duplicated.
   - "ntas" casing fixed.
+
+## Task 8 · Polish pass (2026-12-09)
+
+- Audit script (Playwright, run against `vite preview`) at 1440 and 390 px for every view. It checked horizontal overflow, the first 14 tab stops with a visible focus ring each, aria-labels on every chart SVG, page titles, and tap-to-pin on the US and NYC maps.
+- Results before the fixes:
+  - No overflow, and all charts were labeled.
+  - The story's tab title read "Hidden in the Average · Hidden in the Average".
+  - Explore and NYC had no keyboard way to pick a county or neighborhood.
+  - On a phone, the controls filled the whole first screen.
+- Changes:
+  - Keyboard access: "Find a neighborhood" search on NYC (it switches to all boroughs if the pick is outside Queens) and "Highlight a county" search on Explore. Both use the existing ARIA combobox.
+  - Phone layout: controls share rows (measure and color-by, then search and state), so the map starts about 150 px higher. Shorter search placeholder.
+  - Every missing-data note in a legend now has a "Why?" link to About › Missing data. It scrolls to the section, and Back returns to the map.
+  - `navigate()` moved to lib/url.ts and now takes a hash.
+  - Story tab title is now "A data story · Hidden in the Average".
+  - A 350 ms page fade-in on view change (switched off under prefers-reduced-motion).
+  - Meta description, theme-color and Open Graph tags in index.html.
+- Already in place from earlier tasks (verified by the audit):
+  - Skeletons for every page.
+  - d3 fill transitions on measure change.
+  - Skip link, with focus moved to main on view change.
+  - :focus-visible rings.
+  - URL state for every view (m, c, st, mode, a, b, x, y, ng, nm, nz, nc).
+  - Favicon.
+  - Tap pins the county or neighborhood and shows its tooltip and details (audit: tap → `?m=diabetes&c=29179`, tooltip shown).
+- `npm test` → `Test Files 3 passed (3) · Tests 66 passed (66)`
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/task8/ (all 12 states × 2 viewports)
