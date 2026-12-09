@@ -1,0 +1,151 @@
+/**
+ * Task 1 checks on the pipeline output in public/data/, verified against the raw files.
+ * Run `npm run build-data` first (the outputs are committed, so CI can run this directly).
+ */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { csvParse } from 'd3-dsv'
+import { describe, expect, it } from 'vitest'
+
+const root = process.cwd()
+const pub = (f: string) => JSON.parse(readFileSync(join(root, 'public', 'data', f), 'utf8'))
+const raw = (f: string) => readFileSync(join(root, 'data', 'raw', f), 'utf8')
+
+const counties = pub('counties.json')
+const topo = pub('us-counties.topo.json')
+const report = pub('report.json')
+const nta = pub('nyc-nta.json')
+const uhf = pub('nyc-uhf.json')
+
+describe('county coverage', () => {
+  const shapeIds: string[] = topo.objects.counties.geometries.map((g: { id: string }) => g.id)
+  const rowIds: string[] = counties.counties.map((c: { id: string }) => c.id)
+
+  it('has exactly one data row per county shape', () => {
+    expect(new Set(shapeIds).size).toBe(shapeIds.length)
+    expect([...rowIds].sort()).toEqual([...shapeIds].sort())
+  })
+
+  it('reports every county where shapes and PLACES rows disagree, by name', () => {
+    const placesIds = new Set(csvParse(raw('places_county_2025.csv')).map((r) => r.countyfips))
+    const shapesNotInPlaces = shapeIds.filter((id) => !placesIds.has(id))
+    const placesNotInShapes = [...placesIds].filter((id) => !shapeIds.includes(id!))
+    // Report by name in the test output
+    const name = (id: string) => {
+      const c = counties.counties.find((x: { id: string }) => x.id === id)
+      return c ? `${id} ${c.name}, ${c.state}` : id
+    }
+    console.log('Shapes without a PLACES row:', shapesNotInPlaces.map(name))
+    console.log('PLACES rows without a shape:', placesNotInShapes)
+    expect(report.counties.shapesNotInPlaces).toEqual(shapesNotInPlaces.map(name))
+    expect(placesNotInShapes).toEqual([])
+    // The only known gap: Loving County, TX is not in PLACES 2025.
+    expect(shapesNotInPlaces).toEqual(['48301'])
+  })
+
+  it('has 3,144 counties: 50 states and DC, no territories', () => {
+    expect(shapeIds.length).toBe(3144)
+    expect(shapeIds.every((id) => Number(id.slice(0, 2)) <= 56)).toBe(true)
+    expect(topo.objects.states.geometries.length).toBe(51)
+  })
+})
+
+/** Walk any JSON value; collect every number that is not finite. */
+function badNumbers(v: unknown, path = '$', out: string[] = []): string[] {
+  if (typeof v === 'number' && !Number.isFinite(v)) out.push(path)
+  else if (Array.isArray(v)) v.forEach((x, i) => badNumbers(x, `${path}[${i}]`, out))
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) badNumbers(x, `${path}.${k}`, out)
+  return out
+}
+
+describe('missing values are explicit', () => {
+  it.each(['counties.json', 'nyc-nta.json', 'nyc-uhf.json', 'asian-groups.json'])('%s has no NaN or Infinity', (f) => {
+    const text = readFileSync(join(root, 'public', 'data', f), 'utf8')
+    expect(text).not.toMatch(/NaN|Infinity/)
+    expect(badNumbers(JSON.parse(text))).toEqual([])
+  })
+
+  it('every value is a number or null, with one value per measure', () => {
+    for (const ds of [counties.counties, nta.rows, uhf.rows]) {
+      for (const r of ds) {
+        for (const v of r.values) expect(v === null || typeof v === 'number').toBe(true)
+      }
+    }
+    for (const r of counties.counties) expect(r.values.length).toBe(counties.measures.length)
+    for (const r of nta.rows) expect(r.values.length).toBe(nta.measures.length)
+    for (const r of uhf.rows) expect(r.values.length).toBe(uhf.measures.length)
+  })
+
+  it('every null county value appears in report.json', () => {
+    counties.measures.forEach((m: { id: string }, i: number) => {
+      const nulls = counties.counties
+        .filter((c: { values: (number | null)[] }) => c.values[i] === null)
+        .map((c: { id: string; name: string; state: string }) => `${c.id} ${c.name}, ${c.state}`)
+      expect(report.countyMissingValues[m.id] ?? []).toEqual(nulls)
+    })
+  })
+
+  it('every null NTA value is in the report, and only non-residential NTAs lack PLACES values', () => {
+    nta.measures.forEach((m: { id: string }, i: number) => {
+      const nulls = nta.rows.filter((r: { values: (number | null)[] }) => r.values[i] === null)
+      expect((report.ntaMissingValues[m.id] ?? []).length).toBe(nulls.length)
+      if (i < 8) expect(nulls.every((r: { residential: boolean }) => !r.residential)).toBe(true)
+    })
+  })
+})
+
+describe('value ranges', () => {
+  const check = (measures: { unit: string; id: string }[], rows: { values: (number | null)[] }[], extra: (number | null)[][]) => {
+    measures.forEach((m, i) => {
+      const vals = [...rows.map((r) => r.values[i]), ...extra.map((e) => e[i])].filter((v): v is number => v !== null)
+      if (m.unit === 'percent') {
+        expect(Math.min(...vals), m.id).toBeGreaterThanOrEqual(0)
+        expect(Math.max(...vals), m.id).toBeLessThanOrEqual(100)
+      }
+      if (m.unit === 'years') {
+        expect(Math.min(...vals)).toBeGreaterThan(40)
+        expect(Math.max(...vals)).toBeLessThan(110)
+      }
+      if (m.unit === 'dollars') expect(Math.min(...vals)).toBeGreaterThan(0)
+    })
+  }
+  it('county percentages are 0–100', () => check(counties.measures, counties.counties, [counties.us]))
+  it('NTA percentages are 0–100', () => check(nta.measures, nta.rows, [nta.city, nta.us]))
+  it('UHF42 percentages are 0–100', () => check(uhf.measures, uhf.rows, [uhf.city]))
+})
+
+describe('spot check: 6 counties match the raw files exactly', () => {
+  const SPOT = ['06037', '36081', '28049', '02020', '09110', '21111'] // Los Angeles CA, Queens NY, Hinds MS, Anchorage AK, Capitol CT, Jefferson KY
+  const places = new Map(csvParse(raw('places_county_2025.csv')).map((r) => [r.countyfips, r]))
+  const chrRows = csvParse(raw('chr_analytic_data2025.csv')).slice(1)
+  const chr = new Map(chrRows.map((r) => [r['5-digit FIPS Code'], r]))
+  const acsRow = (table: string, geo: string) => {
+    const lines = raw(`acsdt5y2024-${table}_extract.dat`).split('\n')
+    const head = lines[0].split('|')
+    const cells = lines.find((l) => l.startsWith(geo + '|'))!.split('|')
+    return Object.fromEntries(head.map((h, i) => [h, Number(cells[i])]))
+  }
+  const idx = (id: string) => counties.measures.findIndex((m: { id: string }) => m.id === id)
+
+  it.each(SPOT)('county %s', (fips) => {
+    const row = counties.counties.find((c: { id: string }) => c.id === fips)
+    const p = places.get(fips)!
+    expect(row.name).toBe(p.countyname)
+    for (const m of ['diabetes', 'obesity', 'depression', 'bphigh', 'csmoking', 'access2', 'checkup', 'mhlth']) {
+      const v = p[`${m}_crudeprev`]
+      expect(row.values[idx(m)], m).toBe(v === '' ? null : Number(v))
+    }
+    const geo = `0500000US${fips}`
+    const pov = acsRow('b17001', geo)
+    expect(row.values[idx('poverty')]).toBe(Math.round((1000 * pov.B17001_E002) / pov.B17001_E001) / 10)
+    expect(row.values[idx('income')]).toBe(acsRow('b19013', geo).B19013_E001)
+    const ins = acsRow('b27001', geo)
+    const noIns = [5, 8, 11, 14, 17, 20, 23, 26, 29, 33, 36, 39, 42, 45, 48, 51, 54, 57]
+      .map((n) => ins[`B27001_E${String(n).padStart(3, '0')}`])
+      .reduce((a, b) => a + b, 0)
+    expect(row.values[idx('uninsured')]).toBe(Math.round((1000 * noIns) / ins.B27001_E001) / 10)
+    const le = chr.get(fips)?.['Life Expectancy raw value'] ?? ''
+    // Blank in the raw CHR file (e.g. Connecticut planning regions) must stay null
+    expect(row.values[idx('lifeexp')]).toBe(le === '' ? null : Math.round(10 * Number(le)) / 10)
+  })
+})

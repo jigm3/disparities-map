@@ -17,6 +17,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { csvParse } from 'd3-dsv'
+import { unzipSync } from 'fflate'
 
 const RAW = join(process.cwd(), 'data', 'raw')
 const LARGE = join(RAW, 'large')
@@ -27,7 +28,7 @@ const ACS = 'https://api.census.gov/data/2024/acs/acs5' // ACS 5-year 2020–202
 const ACS_SF = 'https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF'
 const EHDP = 'https://raw.githubusercontent.com/nychealth/EHDP-data/production'
 
-type Kind = 'csv' | 'psv' | 'acs-sf' | 'geojson' | 'ehdp-columns' | 'json-array' | 'census-groups'
+type Kind = 'socrata-meta' | 'zip' | 'csv' | 'psv' | 'acs-sf' | 'geojson' | 'ehdp-columns' | 'json-array' | 'census-groups'
 
 interface Source {
   file: string
@@ -58,6 +59,19 @@ const SOURCES: Source[] = [
       enc(`stateabbr='NY' AND countyfips in(${NYC_COUNTIES.map((c) => `'36${c}'`).join(',')})`),
     kind: 'csv',
     note: 'CDC PLACES: Census Tract Data (GIS Friendly Format), 2025 release (dataset yjkw-uj5s), NYC five counties only',
+  },
+
+  {
+    file: 'places_county_2025_metadata.json',
+    url: 'https://data.cdc.gov/api/views/i46a-9kgh.json',
+    kind: 'socrata-meta',
+    note: 'CDC PLACES 2025 county dataset metadata: column descriptions, including the BRFSS data year of each measure',
+  },
+  {
+    file: 'places_data_dictionary.csv',
+    url: 'https://data.cdc.gov/resource/m35w-spkz.csv?$limit=1000',
+    kind: 'csv',
+    note: 'CDC PLACES and 500 Cities: Data Dictionary (dataset m35w-spkz): measure IDs, full and short names, categories',
   },
 
   // ---------- US Census Bureau, ACS 5-year 2020–2024 ----------
@@ -156,6 +170,18 @@ const SOURCES: Source[] = [
     note: 'NYC DCP 2020 Census Tracts to 2020 NTAs and CDTAs Equivalency, dataset hm78-6dwm',
   },
 
+  // ---------- US Census Bureau cartographic boundary files, 2024 (1:5,000,000) ----------
+  // us-atlas (2017) predates Connecticut's planning regions and Alaska's 2019 Chugach /
+  // Copper River split, which PLACES 2025 and ACS 2024 use. See DECISIONS.md.
+  ...(['county', 'state'] as const).map(
+    (level): Source => ({
+      file: `cb_2024_us_${level}_5m.zip`,
+      url: `https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_${level}_5m.zip`,
+      kind: 'zip',
+      note: `US Census Bureau 2024 cartographic boundary file, ${level === 'county' ? 'counties' : 'states'} (1:5,000,000)`,
+    }),
+  ),
+
   // ---------- County Health Rankings & Roadmaps ----------
   {
     file: 'chr_analytic_data2025.csv',
@@ -182,6 +208,14 @@ function summarize(kind: Kind, text: string): { rows: number; columns: string[] 
     case 'csv': {
       const rows = csvParse(text)
       return { rows: rows.length, columns: rows.columns }
+    }
+    case 'socrata-meta': {
+      const cols = JSON.parse(text).columns as { fieldName: string }[]
+      return { rows: cols.length, columns: ['fieldName', 'name', 'description'] }
+    }
+    case 'zip': {
+      const names = Object.keys(unzipSync(new Uint8Array(Buffer.from(text, 'latin1'))))
+      return { rows: names.length, columns: names }
     }
     case 'psv':
     case 'acs-sf': {
@@ -248,7 +282,7 @@ async function main() {
     process.stdout.write(`↓ ${src.file} … `)
     try {
       const buf = await fetchWithRetry(src.url)
-      const text = buf.toString('utf8')
+      const text = buf.toString(src.kind === 'zip' ? 'latin1' : 'utf8')
       const { rows, columns } = summarize(src.kind, text)
       const isLarge = buf.length > LARGE_BYTES
       const rel = isLarge ? join('data', 'raw', 'large', src.file) : join('data', 'raw', src.file)
@@ -265,6 +299,15 @@ async function main() {
         downloadedAt: new Date().toISOString(),
       })
       console.log(`${fmtBytes(buf.length)}, ${rows} rows${isLarge ? ' (large, gitignored)' : ''}`)
+
+      if (src.kind === 'zip') {
+        // Unpack next to the zip (e.g. data/raw/cb_2024_us_county_5m/*.shp)
+        const dir = join(process.cwd(), rel.replace(/\.zip$/, ''))
+        mkdirSync(dir, { recursive: true })
+        for (const [name, bytes] of Object.entries(unzipSync(new Uint8Array(buf)))) {
+          writeFileSync(join(dir, name), bytes)
+        }
+      }
 
       if (src.kind === 'acs-sf') {
         // Committed extract: only the geographies this project uses, so the

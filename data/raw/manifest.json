@@ -924,6 +924,44 @@
     "downloadedAt": "2026-12-09T00:03:37.467Z"
   },
   {
+    "file": "cb_2024_us_county_5m.zip",
+    "path": "data/raw/cb_2024_us_county_5m.zip",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip",
+    "note": "US Census Bureau 2024 cartographic boundary file, counties (1:5,000,000)",
+    "bytes": 2982952,
+    "sha256": "a867f8734059b45d1d54a0ba56189dd7e73c42eb451418fa56de44c35232614b",
+    "rows": 7,
+    "columns": [
+      "cb_2024_us_county_5m.shp.ea.iso.xml",
+      "cb_2024_us_county_5m.shp.iso.xml",
+      "cb_2024_us_county_5m.shp",
+      "cb_2024_us_county_5m.shx",
+      "cb_2024_us_county_5m.dbf",
+      "cb_2024_us_county_5m.prj",
+      "cb_2024_us_county_5m.cpg"
+    ],
+    "downloadedAt": "2026-12-09T00:09:00.729Z"
+  },
+  {
+    "file": "cb_2024_us_state_5m.zip",
+    "path": "data/raw/cb_2024_us_state_5m.zip",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip",
+    "note": "US Census Bureau 2024 cartographic boundary file, states (1:5,000,000)",
+    "bytes": 1122055,
+    "sha256": "c9db0e395c11a1f94a8017fde4f4c7cbee1dca6eb37ba8f1ccaab927df70885f",
+    "rows": 7,
+    "columns": [
+      "cb_2024_us_state_5m.shp.ea.iso.xml",
+      "cb_2024_us_state_5m.shp.iso.xml",
+      "cb_2024_us_state_5m.shp",
+      "cb_2024_us_state_5m.shx",
+      "cb_2024_us_state_5m.dbf",
+      "cb_2024_us_state_5m.prj",
+      "cb_2024_us_state_5m.cpg"
+    ],
+    "downloadedAt": "2026-12-09T00:09:00.917Z"
+  },
+  {
     "file": "chr_analytic_data2025.csv",
     "path": "data/raw/chr_analytic_data2025.csv",
     "url": "https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025.csv",
@@ -1993,6 +2031,21 @@
     "downloadedAt": "2026-12-09T00:02:24.593Z"
   },
   {
+    "file": "places_county_2025_metadata.json",
+    "path": "data/raw/places_county_2025_metadata.json",
+    "url": "https://data.cdc.gov/api/views/i46a-9kgh.json",
+    "note": "CDC PLACES 2025 county dataset metadata: column descriptions, including the BRFSS data year of each measure",
+    "bytes": 313141,
+    "sha256": "850b8a96f57c5da3610c2729555c203d3d5f9abcb9f45b9e04a36145d03225a1",
+    "rows": 168,
+    "columns": [
+      "fieldName",
+      "name",
+      "description"
+    ],
+    "downloadedAt": "2026-12-09T00:10:12.270Z"
+  },
+  {
     "file": "places_county_2025.csv",
     "path": "data/raw/places_county_2025.csv",
     "url": "https://data.cdc.gov/resource/i46a-9kgh.csv?$limit=10000&$order=countyfips",
@@ -2170,6 +2223,35 @@
       "geolocation"
     ],
     "downloadedAt": "2026-12-09T00:02:10.586Z"
+  },
+  {
+    "file": "places_data_dictionary.csv",
+    "path": "data/raw/places_data_dictionary.csv",
+    "url": "https://data.cdc.gov/resource/m35w-spkz.csv?$limit=1000",
+    "note": "CDC PLACES and 500 Cities: Data Dictionary (dataset m35w-spkz): measure IDs, full and short names, categories",
+    "bytes": 10090,
+    "sha256": "02517f278d7cbec87280b4bd75867c15d7c53d5c8fe8dce1b4bf77544b6b8569",
+    "rows": 44,
+    "columns": [
+      "measureid",
+      "measure_full_name",
+      "measure_short_name",
+      "categoryid",
+      "category_name",
+      "places_release_2024",
+      "measurename16_23",
+      "shortname16_23",
+      "places_release_2023",
+      "places_release_2022",
+      "places_release_2021",
+      "places_release_2020",
+      "_500_cities_release_2019",
+      "_500_cities_release_2018",
+      "_500_cities_release_2017",
+      "_500_cities_release_2016",
+      "frequency_brfss_year"
+    ],
+    "downloadedAt": "2026-12-09T00:10:12.484Z"
   },
   {
     "file": "places_tract_2025_nyc.csv",

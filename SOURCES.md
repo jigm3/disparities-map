@@ -14,6 +14,9 @@ All files were downloaded on **2026-12-09 (UTC)** by `scripts/download.ts`.
 | Tract data | "PLACES: Census Tract Data (GIS Friendly Format), 2025 release". Dataset `yjkw-uj5s`: https://data.cdc.gov/d/yjkw-uj5s. Filtered to the five NYC counties (36005, 36047, 36061, 36081, 36085) → `places_tract_2025_nyc.csv` (2,231 tracts) |
 | Measures used (CDC column → CDC definition) | `diabetes` diagnosed diabetes among adults · `obesity` obesity among adults · `depression` depression among adults · `bphigh` high blood pressure among adults · `csmoking` current cigarette smoking among adults · `access2` current lack of health insurance among adults aged 18–64 years · `checkup` routine checkup within the past year among adults · `mhlth` frequent mental distress among adults. Each one has `_crudeprev` and `_adjprev` (age-adjusted) columns with 95% CIs. |
 
+| Kentucky and Pennsylvania | All 2023-BRFSS-based measures are blank for both states in the 2025 county and tract files. CDC, "2023 BRFSS Survey Data and Documentation" (https://www.cdc.gov/brfss/annual_data/annual_2023.html, read 2026-12-09): "During 2023, Kentucky and Pennsylvania were unable to collect enough data to meet the minimum requirements to be included in this public data set." |
+| Data dictionary and metadata | "PLACES and 500 Cities: Data Dictionary" (dataset `m35w-spkz`) → `places_data_dictionary.csv`; county dataset metadata (column descriptions with BRFSS year) https://data.cdc.gov/api/views/i46a-9kgh.json → `places_county_2025_metadata.json` |
+
 ## US Census Bureau: American Community Survey 5-year estimates, 2020–2024
 
 | | |
@@ -54,4 +57,6 @@ All files were downloaded on **2026-12-09 (UTC)** by `scripts/download.ts`.
 
 | | |
 |---|---|
-| Package | `us-atlas` v3.0.1 (npm), `counties-10m.json` and `states-10m.json`, derived from the US Census Bureau 2017 cartographic boundary files (1:10,000,000). https://github.com/topojson/us-atlas |
+| Publisher | US Census Bureau, Cartographic Boundary Files 2024 (1:5,000,000) |
+| URLs | https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip and …/cb_2024_us_state_5m.zip |
+| Notes | Used instead of the `us-atlas` npm package (2017 boundaries), which lacks Connecticut's planning regions. See DECISIONS.md. |

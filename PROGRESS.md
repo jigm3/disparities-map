@@ -9,3 +9,11 @@
 - `npm test` → `Test Files 1 passed (1) · Tests 28 passed (28)` (checks the manifest and SHA-256 of every committed raw file, the PLACES county count of 3,143, and that each ACS extract has 5,602 rows)
 - `npm run build` → `✓ built in 131ms` (template app; index JS 221.91 kB, gzip 69.15 kB)
 - Screenshots: none yet (no UI work in task 0)
+
+## Task 1 · Data pipeline (2026-12-09)
+
+- `npm run build-data` writes `public/data/`: us-counties.topo.json (797 KB), counties.json (461 KB), nyc.topo.json (381 KB), nyc-nta.json (45 KB), nyc-uhf.json (17 KB), asian-groups.json (11 KB), report.json (58 KB)
+- Console report: `Counties: 3144 shapes, 3143 PLACES rows · PLACES not in shapes: [] · shapes not in PLACES: ["48301 Loving, TX"]`; missing PLACES measures: 188 counties each (120 KY + 67 PA + Loving TX); income: 1 (De Baca, NM); life expectancy: 84
+- `npm test` → `Test Files 2 passed (2) · Tests 51 passed (51)`. Covers: one row per county shape (3,144) with mismatches reported by name; no NaN/Infinity in any output; every null listed in report.json; percentages 0–100 (county, NTA, UHF42); spot check of 6 counties (Los Angeles, Queens, Hinds, Anchorage, Capitol CT, Jefferson KY) against the raw PLACES, ACS and CHR files
+- `npm run build` → `✓ built` (tsc now also type-checks scripts/ and tests/ via tsconfig.scripts.json)
+- Screenshots: none (no UI in this task)
