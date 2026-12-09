@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { County, CountyData, Measure, StateRow, Topo } from '../lib/data'
 import { loadCounties, loadUsTopo } from '../lib/data'
-import { useQuery, hrefFor, navigate } from '../lib/url'
+import { useQuery, hrefFor, navigate, startTour } from '../lib/url'
 import { quantileScale, divergingScale } from '../lib/scales'
 import { fmt } from '../lib/format'
 import { rangeTakeaway, vsReference, percentileOf, betterOrWorse, missingSummary } from '../lib/insights'
@@ -105,6 +105,11 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
           US {level === 'state' ? 'states' : 'counties'} · {m.short}
         </p>
         <h1 className="takeaway">{takeaway}</h1>
+        {!q.has('tour') && (
+          <button type="button" className="tour-start" onClick={startTour}>
+            ▶ Take the 1-minute tour
+          </button>
+        )}
       </header>
 
       <div className="controls" role="group" aria-label="Map controls">

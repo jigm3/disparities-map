@@ -9,6 +9,7 @@ const ScatterPage = lazy(() => import('./pages/ScatterPage'))
 const NycPage = lazy(() => import('./pages/NycPage'))
 const StoryPage = lazy(() => import('./pages/StoryPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const Tour = lazy(() => import('./components/Tour').then((m) => ({ default: m.Tour })))
 
 export const VIEWS = [
   { id: 'map', label: 'Map', title: 'US county map' },
@@ -68,6 +69,11 @@ export default function App() {
           </nav>
         </div>
       </header>
+      {q.has('tour') && (
+        <Suspense fallback={null}>
+          <Tour step={Number(q.get('tour')) || 0} />
+        </Suspense>
+      )}
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<div className="page"><Skeleton height={480} /></div>}>
           {view === 'map' && <MapPage />}

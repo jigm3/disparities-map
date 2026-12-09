@@ -4,15 +4,13 @@
  * scripts/build-data.ts). Nothing is typed in by hand.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { geoCentroid, geoDistance, max as d3max } from 'd3'
-import { feature } from 'topojson-client'
-import type { FeatureCollection, Geometry } from 'geojson'
-import type { GeometryCollection } from 'topojson-specification'
+import { max as d3max } from 'd3'
 import type { AsianGroups, CountyData, NtaData, Topo } from '../lib/data'
 import { load, loadAsian, loadCounties, loadNta, loadNycTopo, loadUsTopo } from '../lib/data'
 import { fmt, fmtRatio } from '../lib/format'
 import { quantileScale } from '../lib/scales'
-import { hrefFor } from '../lib/url'
+import { hrefFor, startTour } from '../lib/url'
+import { pickLifeExpPair, pickNycPair } from '../lib/storyPicks'
 
 const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
 import { UsMap } from '../components/UsMap'
@@ -33,7 +31,6 @@ interface StoryData {
 }
 
 const nf = new Intl.NumberFormat('en-US')
-const EARTH_MILES = 3958.8 // mean Earth radius, for converting angular distance to miles
 
 export default function StoryPage() {
   const { data, error, loading } = useAsync(() =>
@@ -85,9 +82,7 @@ function Story({
   // ---- 1. Life expectancy: highest vs lowest among counties of 100,000+
   const le = counties.measures.findIndex((m) => m.id === 'lifeexp')
   const leM = counties.measures[le]
-  const big = counties.counties.filter((c) => (c.pop ?? 0) >= 100000 && c.values[le] !== null)
-  const leHi = big.reduce((a, c) => (c.values[le]! > a.values[le]! ? c : a))
-  const leLo = big.reduce((a, c) => (c.values[le]! < a.values[le]! ? c : a))
+  const { hi: leHi, lo: leLo, total: bigCount } = useMemo(() => pickLifeExpPair(counties), [counties])
   const leGap = leHi.values[le]! - leLo.values[le]!
   const leScale = useMemo(() => quantileScale(counties.counties.map((c) => c.values[le])), [counties, le])
   const byId = useMemo(() => new Map(counties.counties.map((c) => [c.id, c])), [counties])
@@ -96,22 +91,7 @@ function Story({
   // ---- 2. NYC: the sharpest diabetes contrast between neighborhoods ≤ 3 miles apart
   const di = nta.measures.findIndex((m) => m.id === 'diabetes')
   const diM = nta.measures[di]
-  const nycPair = useMemo(() => {
-    const fc = feature(nycTopo, nycTopo.objects.nta as GeometryCollection) as unknown as FeatureCollection<Geometry>
-    const cent = new Map(fc.features.map((f) => [String(f.id), geoCentroid(f)]))
-    const rows = nta.rows.filter((r) => r.residential && r.adults >= 5000 && r.values[di] !== null)
-    let best: { a: (typeof rows)[number]; b: (typeof rows)[number]; ratio: number; miles: number } | null = null
-    for (let i = 0; i < rows.length; i++) {
-      for (let j = i + 1; j < rows.length; j++) {
-        const miles = geoDistance(cent.get(rows[i].id)!, cent.get(rows[j].id)!) * EARTH_MILES
-        if (miles > 3) continue
-        const [hi, lo] = rows[i].values[di]! >= rows[j].values[di]! ? [rows[i], rows[j]] : [rows[j], rows[i]]
-        const ratio = hi.values[di]! / lo.values[di]!
-        if (!best || ratio > best.ratio) best = { a: hi, b: lo, ratio, miles }
-      }
-    }
-    return best
-  }, [nycTopo, nta, di])
+  const nycPair = useMemo(() => pickNycPair(nta, nycTopo), [nta, nycTopo])
   const nycFill = useCallback(
     (id: string) => (id === nycPair?.a.id ? 'var(--compare-a)' : id === nycPair?.b.id ? 'var(--compare-b)' : '#e4ddd2'),
     [nycPair],
@@ -160,13 +140,16 @@ function Story({
           Health in America depends on where you live — down to the county, and down to the neighborhood. But the finer you look, the more you run into
           the limits of the data itself: some communities are simply not in it.
         </p>
+        <button type="button" className="tour-start" onClick={startTour}>
+          ▶ See the key comparisons on the map
+        </button>
       </header>
 
       <Reveal id="s1">
         <p className="story-num">1</p>
         <h2 id="s1-h">Where you live can shape how long you live</h2>
         <p>
-          Among the {nf.format(big.length)} US counties with at least 100,000 residents, life expectancy runs from{' '}
+          Among the {nf.format(bigCount)} US counties with at least 100,000 residents, life expectancy runs from{' '}
           <strong>{fmt(leLo.values[le], 'years')}</strong> in {leLo.name}, {leLo.stateName} to <strong>{fmt(leHi.values[le], 'years')}</strong> in{' '}
           {leHi.name}, {leHi.stateName}.
         </p>

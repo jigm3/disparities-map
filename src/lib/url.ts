@@ -42,6 +42,12 @@ export function navigate(e: MouseEvent<HTMLAnchorElement>, patch: Record<string,
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
+/** Start the guided tour (components/Tour.tsx reads ?tour=<step>). */
+export function startTour() {
+  window.history.pushState(null, '', `${window.location.pathname}?tour=0`)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 export function hrefFor(patch: Record<string, string | null>): string {
   const next = new URLSearchParams(window.location.search)
   for (const [k, v] of Object.entries(patch)) {

@@ -214,3 +214,23 @@ Fixes:
 - `npm test` → `Tests 74 passed (74)`
 - `npm run build` → `✓ built`
 - Screenshots: screenshots/stretch/nyc-queens-tracts-desktop.png, nyc-queens-tracts-phone.png
+
+## Stretch · Animated tour (2026-12-09)
+
+- "▶ Take the 1-minute tour" on the map and "▶ See the key comparisons on the map" on the story (`?tour=N`). The tour has 7 steps that move the real views:
+  1. US life-expectancy map
+  2. Zoom to Navajo, AZ
+  3. Zoom to Fairfax, VA
+  4. Compare the two
+  5. NYC: Chinatown-Two Bridges
+  6. NYC: Financial District-Battery Park City
+  7. Back to the story
+- Captions are computed from the same data and the same picks as the story (`src/lib/storyPicks.ts`, now shared by StoryPage and Tour), so the tour and the story can't disagree.
+- Controls: autoplay every 6.5 s (off when the user prefers reduced motion), Play/Pause, Back, Next, ✕ and Esc. Browser Back/Forward still work. On phones the card sits at the bottom and the page scrolls the map into view above it.
+- Fixes found by checking:
+  - The Next button turned invisible on hover.
+  - On phones the map was hidden under the card.
+- Check: `node scripts/check-tour.mjs` walked all 7 steps at 1440×900 and 390×844. Every URL and caption matched (for example "Fairfax, VA · 84.5 yrs: the highest among those counties, 17.4 years more than Navajo, AZ" and "Financial District-Battery Park City · About 0.9 miles away: 4.3%. Chinatown-Two Bridges is 4.1× as high."). Exit leaves `?view=story` with no tour card.
+- Screenshots: screenshots/stretch/tour-{0..6}-{desktop,phone}.png
+- `npm test` → `Tests 74 passed (74)`
+- `npm run build` → `✓ built`. The tour chunk is 4.0 kB and lazy-loaded.

@@ -1682,3 +1682,112 @@ figcaption {
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+/* ---------- Tour ---------- */
+.tour-start {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+.tour {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 1.5rem));
+  background: var(--ink);
+  color: #f6f1ea;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgb(20 15 10 / 30%);
+  padding: 1rem 1.15rem 0.9rem;
+  animation: tour-in 0.35s var(--ease) both;
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+.tour-progress {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0.6rem;
+}
+.tour-progress span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 22%);
+  transition: background 0.3s var(--ease);
+}
+.tour-progress span.on {
+  background: #f0a57f;
+}
+.tour-count {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d9cfc3;
+}
+.tour-title {
+  font-size: 1.25rem;
+  margin: 0.2rem 0 0.25rem;
+  color: #fff;
+}
+.tour-text {
+  margin: 0 0 0.75rem;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+.tour-buttons {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.tour-buttons button {
+  background: transparent;
+  color: #f6f1ea;
+  border-color: rgb(255 255 255 / 35%);
+  font-size: 0.85rem;
+  min-height: 34px;
+}
+.tour-buttons button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 10%);
+}
+.tour-buttons button:disabled {
+  opacity: 0.4;
+}
+.tour-buttons .primary {
+  background: #f6f1ea;
+  color: var(--ink);
+  border-color: #f6f1ea;
+}
+.tour-buttons .primary:hover:not(:disabled) {
+  background: #fff;
+  color: var(--ink);
+}
+@media (min-width: 901px) {
+  /* wide screens: keep the card off the middle of the map */
+  .tour {
+    left: auto;
+    right: 1.5rem;
+    transform: none;
+    width: 400px;
+    animation-name: tour-in-side;
+  }
+}
+@keyframes tour-in-side {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.tour-buttons .tour-close {
+  margin-left: auto;
+}
+.tour :focus-visible {
+  outline: 2px solid #f0a57f;
+  outline-offset: 2px;
+}
