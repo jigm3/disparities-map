@@ -86,3 +86,11 @@ All files were downloaded on **2026-12-09 (UTC)** by `scripts/download.ts`.
 | URLs | https://www.federalregister.gov/d/2024-06469 (linked on the page); text saved from the GovInfo copy at https://www.govinfo.gov/content/pkg/FR-2024-03-29/html/2024-06469.htm |
 | Downloaded | 2026-12-09 (data/raw/doc_federal_register_2024-06469.htm) |
 | Used for | One verbatim quote in story part 5. The build checks that the quote is in the saved text. |
+
+## CDC PLACES documentation pages (read, not downloaded)
+
+| | |
+|---|---|
+| Pages | Methodology https://www.cdc.gov/places/methodology/index.html (page date Dec. 7, 2025) · FAQ https://www.cdc.gov/places/faqs/index.html (Dec. 11, 2025) · measure definitions: Health Outcomes https://www.cdc.gov/places/measure-definitions/health-outcomes.html (Oct. 29, 2024), Health Risk Behaviors …/health-risk-behaviors.html (Oct. 29, 2024), Prevention …/prevention.html (Dec. 11, 2025), Health Status …/health-status.html (Oct. 29, 2024) |
+| Read | 2026-12-09, with a web-reading tool. The download script got HTTP 403 for these pages (see BLOCKERS.md), so there are no local copies. |
+| Used for | About page: CDC's measure definitions, the modeling method and its limits. Each is a short verbatim quote with a link to its page. |

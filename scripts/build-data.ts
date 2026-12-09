@@ -11,6 +11,7 @@
  *   nyc-nta.json           PLACES tract estimates and ACS tract data aggregated to NTAs
  *   nyc-uhf.json           NYC Community Health Survey measures by UHF42 neighborhood
  *   asian-groups.json      ACS B02015 / B02018 detail for the US and the five NYC counties
+ *   about.json             PLACES dataset description and the list of downloaded files (About page)
  *   report.json            shape/data mismatches and every missing value, by name
  *
  * Missing values are always explicit nulls, never NaN.
@@ -744,6 +745,38 @@ async function main() {
     },
     acsTablesMentionTibetan: asianLabels.some((l) => /tibet/i.test(l)),
     quotes,
+  })
+
+  // ---------- About page: dataset description and file list, from downloaded files ----------
+  const placesMeta = JSON.parse(readRaw('places_county_2025_metadata.json')) as {
+    name: string
+    description: string
+    attribution: string
+    rowsUpdatedAt: number
+  }
+  const manifestEntries = JSON.parse(readRaw('manifest.json')) as {
+    file: string
+    url: string
+    note: string
+    bytes: number
+    rows: number
+    downloadedAt: string
+  }[]
+  writeOut('about.json', {
+    places: {
+      name: placesMeta.name,
+      description: placesMeta.description,
+      attribution: placesMeta.attribution,
+      updated: new Date(placesMeta.rowsUpdatedAt * 1000).toISOString().slice(0, 10),
+    },
+    files: manifestEntries.map((e) => ({
+      file: e.file,
+      url: e.url,
+      note: e.note,
+      bytes: e.bytes,
+      rows: e.rows,
+      downloaded: e.downloadedAt.slice(0, 10),
+    })),
   })
 
   writeOut('report.json', report)

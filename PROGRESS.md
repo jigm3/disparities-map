@@ -50,7 +50,7 @@
 - Screenshots: screenshots/task5/nyc-queens-desktop.png, nyc-queens-phone.png, nyc-all-uhf-desktop.png, nyc-all-uhf-phone.png
 - Fixes from the screenshots: the other boroughs competed with Queens (now faded to 28%); the segmented labels overflowed at 390 px (shorter labels, flexible buttons).
 
-## Task 6: Story page "Hidden in the Average" (done)
+## Task 6 · Story page "Hidden in the Average" (2026-12-09)
 
 - Story page (`?view=story`), 5 parts, every number computed at load from public/data files:
   1. Life expectancy among the 610 counties with at least 100,000 residents: Fairfax, VA 84.5 vs Navajo, AZ 67.1 (CHR 2025), with a locator map.
@@ -68,3 +68,26 @@
   - Fixed the code-list region casing ("East Asian").
   - Dropped an unsourced "90%" from the margin-of-error note.
   - The full-page script now scrolls first so the fade-in sections render.
+
+## Task 7 · About and sources page (2026-12-09)
+
+- About page (`?view=about`) sections:
+  - Table of contents.
+  - The eight PLACES measures with CDC's case definitions, as short verbatim quotes linked to CDC's measure-definition pages, plus population and data year.
+  - Census and CHR measure definitions as computed.
+  - NYC Health Department UHF definitions from EHDP metadata.
+  - How PLACES is modeled: MRP, model inputs and 1,000 draws (quoted from the CDC methodology page), plus the release's BRFSS years from the downloaded dataset description.
+  - Limits (from the CDC FAQ): not for ranking overall health, compare confidence intervals and not point estimates, no trends, no program evaluation, no race/ethnicity breakdown, crude vs age-adjusted. Also ACS margins of error and NYC survey CIs.
+  - Missing data, counted from report.json: KY 120, PA 67, Loving TX, life expectancy 84, De Baca NM income, 55 non-residential NTAs.
+  - Data years table generated from the measure metadata.
+  - This site's calculations.
+  - 11 full citations, plus a collapsible table of all 36 downloaded files (size and rows from the manifest).
+- New `public/data/about.json` from `npm run build-data` (PLACES metadata and manifest).
+- cdc.gov refused scripted downloads of the methodology, FAQ and definition pages (HTTP 403, 2 attempts). Logged in BLOCKERS.md. The pages were read with a web-reading tool and are cited by link.
+- `npm test` → `Test Files 3 passed (3) · Tests 66 passed (66)`
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/task7/about-desktop.png, screenshots/task7/about-phone.png
+- Fixes from the screenshots:
+  - Data-years rows were split per ACS table. They are now grouped by publisher.
+  - A DOHMH source string repeated "Bureau of Vital Statistics". It is now de-duplicated.
+  - "ntas" casing fixed.

@@ -1466,3 +1466,129 @@ figcaption {
     font-size: 1.08rem;
   }
 }
+
+/* ---------- About ---------- */
+.about-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin-top: 1.25rem;
+  font-size: 0.88rem;
+}
+.about-toc a {
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+.about-toc a:hover,
+.about-toc a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.about .story-section {
+  scroll-margin-top: 4.5rem;
+}
+.measure-defs {
+  margin: 0.5rem 0 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+.measure-def {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: 0.4rem 1.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.measure-def dt {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.measure-meta {
+  display: block;
+  margin-top: 0.25rem;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.measure-def dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.about-list {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.1rem;
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.about-list li {
+  margin-bottom: 0.8rem;
+}
+.about-list strong {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.about-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.about-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--ink-2);
+  padding: 0.4rem 0.6rem 0.4rem 0;
+}
+.about-table td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  vertical-align: top;
+}
+.about-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.about-table code {
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.about-small {
+  font-size: 0.82rem !important;
+  font-family: var(--sans) !important;
+  color: var(--muted);
+}
+.citations {
+  padding-left: 1.3rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.citations li {
+  margin-bottom: 0.6rem;
+}
+.citations a {
+  overflow-wrap: anywhere;
+}
+.file-list summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+}
+@media (max-width: 600px) {
+  .measure-def {
+    grid-template-columns: 1fr;
+  }
+}

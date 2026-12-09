@@ -35,6 +35,8 @@ interface Source {
   url: string
   kind: Kind
   note: string
+  /** Known to be refused by the server (see BLOCKERS.md): only fetched when named on the command line. */
+  blocked?: boolean
 }
 
 const enc = encodeURIComponent
@@ -202,6 +204,29 @@ const SOURCES: Source[] = [
     note: 'OMB, "Revisions to OMB\'s Statistical Policy Directive No. 15", Federal Register Vol. 89 No. 62, March 29, 2024, FR Doc. 2024-06469 (GovInfo HTML)',
   },
 
+  // ---------- Methodology pages quoted on the About page ----------
+  {
+    file: 'doc_cdc_places_methodology.html',
+    blocked: true,
+    url: 'https://www.cdc.gov/places/methodology/index.html',
+    kind: 'html',
+    note: 'CDC PLACES "Methodology" web page (quoted on the About page)',
+  },
+  {
+    file: 'doc_cdc_places_measure_definitions.html',
+    blocked: true,
+    url: 'https://www.cdc.gov/places/measure-definitions/index.html',
+    kind: 'html',
+    note: 'CDC PLACES "Measure Definitions" web page (linked from the dataset metadata as References)',
+  },
+  {
+    file: 'doc_cdc_places_faq.html',
+    blocked: true,
+    url: 'https://www.cdc.gov/places/faqs/index.html',
+    kind: 'html',
+    note: 'CDC PLACES "Frequently Asked Questions" web page (quoted on the About page)',
+  },
+
   // ---------- County Health Rankings & Roadmaps ----------
   {
     file: 'chr_analytic_data2025.csv',
@@ -308,7 +333,7 @@ async function main() {
 
   // Optional: `npm run download -- b02015 places` re-fetches only files whose name contains one of the words.
   const only = process.argv.slice(2)
-  const selected = only.length ? SOURCES.filter((s) => only.some((w) => s.file.includes(w))) : SOURCES
+  const selected = only.length ? SOURCES.filter((s) => only.some((w) => s.file.includes(w))) : SOURCES.filter((s) => !s.blocked)
 
   for (const src of selected) {
     process.stdout.write(`↓ ${src.file} … `)
