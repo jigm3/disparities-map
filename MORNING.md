@@ -1,6 +1,6 @@
 # Morning report
 
-Everything is on the `overnight` branch (pushed). `main` is untouched. All tasks 0–10 and all 5 stretch items are done. `npm test` → 76 passed, `npm run build` → ✓ built, `npm run lint` → 0 errors.
+Everything is on the `overnight` branch (pushed). `main` is untouched. PROGRESS.md opens with an evidence index: test and build results and screenshot paths for every task. All tasks 0–10 and all 5 stretch items are done. `npm test` → 76 passed, `npm run build` → ✓ built, `npm run lint` → 0 errors.
 
 ## Done (task number, one line each, with evidence pointer)
 

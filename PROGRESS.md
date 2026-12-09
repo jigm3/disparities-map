@@ -1,5 +1,24 @@
 # Progress
 
+## Evidence index (tasks 1–10)
+
+Each task's own section below has the full notes. These are the `npm test` and `npm run build` results recorded when the task was committed.
+
+| Task | `npm test` | `npm run build` | Screenshots / other evidence |
+|---|---|---|---|
+| 1. Data pipeline | 51 passed | ✓ built | tests/data.test.ts (coverage, NaN, 0–100, 5-county spot check); public/data/report.json |
+| 2. US county map | 60 passed | ✓ built in 192ms | screenshots/task2/ |
+| 3. Compare | 60 passed | ✓ built | screenshots/task3/ |
+| 4. Scatter | 60 passed | ✓ built | screenshots/task4/ |
+| 5. NYC view | 60 passed | ✓ built | screenshots/task5/ |
+| 6. Story | 66 passed | ✓ built | screenshots/task6/story-desktop.png, story-phone.png |
+| 7. About | 66 passed | ✓ built | screenshots/task7/ |
+| 8. Polish | 66 passed | ✓ built | screenshots/task8/ |
+| 9. Visual QA (3 rounds) | 67 passed | ✓ built | screenshots/round-1/, round-2/, round-3/ |
+| 10. GitHub Pages | 67 passed | ✓ built | screenshots/dev/ (base-path preview); fresh-clone `npm ci` + test + build |
+
+Final state after all stretch items (2026-12-09, commit after MORNING.md): `npm test` → `Test Files 3 passed (3) · Tests 76 passed (76)`, exit 0; `npm run build` → `✓ built in 373ms`, exit 0.
+
 ## Task 0 · Pre-flight (2026-12-09)
 
 - Branch: `git checkout -b overnight && git push -u origin overnight` → `* [new branch] overnight -> overnight`
