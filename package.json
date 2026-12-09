@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "test": "vitest run",
     "download": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx scripts/download.ts",
-    "build-data": "tsx scripts/build-data.ts"
+    "build-data": "tsx scripts/build-data.ts",
+    "screenshot": "tsx scripts/screenshot.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

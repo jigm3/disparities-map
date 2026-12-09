@@ -60,6 +60,7 @@ interface MeasureMeta {
   id: string
   label: string // full name (CDC's exact name for PLACES measures)
   short: string
+  cdcShort?: string
   unit: Unit
   higherIsBetter: boolean
   source: string // short citation, matches SOURCES.md
@@ -70,6 +71,18 @@ interface MeasureMeta {
 
 const PLACES_IDS = ['diabetes', 'obesity', 'depression', 'bphigh', 'csmoking', 'access2', 'checkup', 'mhlth'] as const
 const PLACES_BETTER_HIGH = new Set(['checkup'])
+/** Short labels for charts. CDC's full names are kept as `label`; CDC's own short name for
+ *  ACCESS2 is "Health Insurance", which reads as the opposite of the measure, so all are restated. */
+const PLACES_SHORT: Record<string, string> = {
+  diabetes: 'Diabetes',
+  obesity: 'Obesity',
+  depression: 'Depression',
+  bphigh: 'High blood pressure',
+  csmoking: 'Smoking',
+  access2: 'Uninsured (18–64)',
+  checkup: 'Annual checkup',
+  mhlth: 'Mental distress',
+}
 
 function placesMeasures(): MeasureMeta[] {
   const dict = csvParse(readRaw('places_data_dictionary.csv'))
@@ -86,7 +99,8 @@ function placesMeasures(): MeasureMeta[] {
     return {
       id,
       label: d.measure_full_name!,
-      short: d.measure_short_name!,
+      short: PLACES_SHORT[id],
+      cdcShort: d.measure_short_name!,
       unit: 'percent' as const,
       higherIsBetter: PLACES_BETTER_HIGH.has(id),
       source: 'CDC PLACES, 2025 release',

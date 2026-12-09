@@ -1,122 +1,101 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { lazy, Suspense, useEffect } from 'react'
+import { useQuery, hrefFor } from './lib/url'
+import { GlobalDefs } from './components/HatchDefs'
+import { Skeleton } from './components/ui'
+import { MapPage } from './pages/MapPage'
 
-function App() {
-  const [count, setCount] = useState(0)
+const ComparePage = lazy(() => import('./pages/ComparePage'))
+const ScatterPage = lazy(() => import('./pages/ScatterPage'))
+const NycPage = lazy(() => import('./pages/NycPage'))
+const StoryPage = lazy(() => import('./pages/StoryPage'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+
+export const VIEWS = [
+  { id: 'map', label: 'Map', title: 'US county map' },
+  { id: 'compare', label: 'Compare', title: 'Compare two counties' },
+  { id: 'scatter', label: 'Explore', title: 'Scatter explorer' },
+  { id: 'nyc', label: 'NYC', title: 'NYC neighborhoods' },
+  { id: 'story', label: 'Story', title: 'Hidden in the Average' },
+  { id: 'about', label: 'About', title: 'About the data' },
+] as const
+type ViewId = (typeof VIEWS)[number]['id']
+
+const SITE = 'Hidden in the Average'
+
+export default function App() {
+  const [q] = useQuery()
+  const raw = q.get('view')
+  const view: ViewId = VIEWS.some((v) => v.id === raw) ? (raw as ViewId) : 'map'
+  const current = VIEWS.find((v) => v.id === view)!
+
+  useEffect(() => {
+    document.title = view === 'map' ? `${SITE} · US health disparities map` : `${current.title} · ${SITE}`
+  }, [view, current])
+
+  // Move focus to the main region on view change, for keyboard and screen-reader users.
+  useEffect(() => {
+    const main = document.getElementById('main')
+    if (main && document.activeElement && document.activeElement.closest('nav')) main.focus({ preventScroll: true })
+    window.scrollTo({ top: 0 })
+  }, [view])
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <GlobalDefs />
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <a className="brand" href={hrefFor({ view: null })} onClick={(e) => navigate(e, { view: null })}>
+            <span className="brand-mark" aria-hidden="true" />
+            <span className="brand-name">{SITE}</span>
+          </a>
+          <nav aria-label="Main">
+            <ul>
+              {VIEWS.map((v) => (
+                <li key={v.id}>
+                  <a
+                    href={hrefFor({ view: v.id === 'map' ? null : v.id })}
+                    aria-current={v.id === view ? 'page' : undefined}
+                    onClick={(e) => navigate(e, { view: v.id === 'map' ? null : v.id })}
+                  >
+                    {v.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      </header>
+      <main id="main" tabIndex={-1}>
+        <Suspense fallback={<div className="page"><Skeleton height={480} /></div>}>
+          {view === 'map' && <MapPage />}
+          {view === 'compare' && <ComparePage />}
+          {view === 'scatter' && <ScatterPage />}
+          {view === 'nyc' && <NycPage />}
+          {view === 'story' && <StoryPage />}
+          {view === 'about' && <AboutPage />}
+        </Suspense>
+      </main>
+      <footer className="site-footer">
+        <p>
+          Data: CDC PLACES (2025 release), US Census Bureau ACS 2020–2024, NYC Department of Health and Mental Hygiene,
+          NYC Department of City Planning, County Health Rankings &amp; Roadmaps (2025).{' '}
+          <a href={hrefFor({ view: 'about' })} onClick={(e) => navigate(e, { view: 'about' })}>
+            Sources and methods
+          </a>
+          .
+        </p>
+      </footer>
     </>
   )
 }
 
-export default App
+/** Client-side navigation that keeps shared state (measure, county) in the query string. */
+function navigate(e: React.MouseEvent<HTMLAnchorElement>, patch: Record<string, string | null>) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+  e.preventDefault()
+  window.history.pushState(null, '', hrefFor(patch))
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
