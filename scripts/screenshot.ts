@@ -34,6 +34,7 @@ export const SHOTS: Shot[] = [
   { name: 'map-county-pinned', query: '?m=diabetes&c=28049&st=28' },
   { name: 'map-diff-lifeexp', query: '?m=lifeexp&mode=diff' },
   { name: 'map-states', query: '?geo=state&m=obesity' },
+  { name: 'nyc-queens-tracts', query: '?view=nyc&ng=tract&nm=diabetes' },
   { name: 'map-missing-ky-pa', query: '?m=depression&st=21' },
   { name: 'compare', query: '?view=compare&a=28049&b=08097' },
   { name: 'compare-empty', query: '?view=compare' },

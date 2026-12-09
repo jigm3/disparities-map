@@ -12,4 +12,5 @@ data/raw/large/
 test-results/
 playwright-report/
 data/raw/cb_2024_us_*_5m/
+data/raw/cb_2024_*_tract_500k/
 screenshots/dev/

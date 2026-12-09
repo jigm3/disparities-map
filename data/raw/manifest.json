@@ -945,6 +945,25 @@
     "downloadedAt": "2026-12-09T00:03:37.467Z"
   },
   {
+    "file": "cb_2024_36_tract_500k.zip",
+    "path": "data/raw/cb_2024_36_tract_500k.zip",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_36_tract_500k.zip",
+    "note": "US Census Bureau 2024 cartographic boundary file, New York State census tracts (1:500,000)",
+    "bytes": 1925268,
+    "sha256": "ab7f72cb4a66079fd5b3a99302af0a48bdf87d53aec3b49e5ee4d18a7280cd02",
+    "rows": 7,
+    "columns": [
+      "cb_2024_36_tract_500k.shp.ea.iso.xml",
+      "cb_2024_36_tract_500k.shp.iso.xml",
+      "cb_2024_36_tract_500k.shp",
+      "cb_2024_36_tract_500k.shx",
+      "cb_2024_36_tract_500k.dbf",
+      "cb_2024_36_tract_500k.prj",
+      "cb_2024_36_tract_500k.cpg"
+    ],
+    "downloadedAt": "2026-12-09T00:58:58.228Z"
+  },
+  {
     "file": "cb_2024_us_county_5m.zip",
     "path": "data/raw/cb_2024_us_county_5m.zip",
     "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip",

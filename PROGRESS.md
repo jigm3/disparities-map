@@ -200,3 +200,17 @@ Fixes:
   - screenshots/stretch/export-map-states-diff.png
   - screenshots/stretch/export-compare.png
 - `npm test` → 71 passed. `npm run build` → ✓ built.
+
+## Stretch · Queens census-tract view (2026-12-09)
+
+- NYC › Neighborhoods › "Queens tracts" (`?view=nyc&ng=tract`):
+  - 724 Queens tracts with land. CDC has estimates for 684; the 40 without are hatched.
+  - The 8 PLACES measures plus ACS poverty and uninsured.
+  - Quantile or vs-NYC colors, tooltip, pin, highest/lowest in Queens, and "Find a tract" search. Tract names carry their NTA, e.g. "Tract 426 (St. Albans)".
+- Data: `npm run download -- cb_2024_36_tract` → cb_2024_36_tract_500k.zip (1.8 MB). `build-data` writes `queens-tracts.topo.json` (158 KB) and `nyc-tract.json` (123 KB), both loaded only for this view. `report.json › queensTracts` lists the tracts without estimates.
+- Tests (+2):
+  - Every PLACES value in nyc-tract.json equals the raw tract CSV (more than 4,000 values checked).
+  - Tracts absent from PLACES are null.
+- `npm test` → `Tests 74 passed (74)`
+- `npm run build` → `✓ built`
+- Screenshots: screenshots/stretch/nyc-queens-tracts-desktop.png, nyc-queens-tracts-phone.png

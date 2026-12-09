@@ -69,7 +69,7 @@ Use these sources. Record exact URLs and releases in `SOURCES.md`. If a source h
 - [x] Export the current map or comparison as a PNG with title and source line
 - [x] State-level toggle (aggregate counties by population weighting, and document the method)
 - [ ] Animated "tour" mode that steps through the story's key comparisons on the map
-- [ ] Census-tract view for Queens using PLACES tract data
+- [x] Census-tract view for Queens using PLACES tract data
 - [ ] Lighthouse-style self-audit: bundle size, largest data file, time to first render, with fixes
 
 ## MORNING.md format

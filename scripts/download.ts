@@ -190,6 +190,14 @@ const SOURCES: Source[] = [
     }),
   ),
 
+  // Census tracts for New York State (2020 tract geography, as in PLACES 2025): Queens tract view
+  {
+    file: 'cb_2024_36_tract_500k.zip',
+    url: 'https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_36_tract_500k.zip',
+    kind: 'zip',
+    note: 'US Census Bureau 2024 cartographic boundary file, New York State census tracts (1:500,000)',
+  },
+
   // ---------- Source documents quoted on the story page ----------
   {
     file: 'doc_hhs_omh_asian_american_health.html',

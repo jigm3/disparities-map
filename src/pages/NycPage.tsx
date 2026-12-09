@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { County, Measure, NtaData, Topo, UhfData } from '../lib/data'
-import { loadNta, loadNycTopo, loadUhf } from '../lib/data'
+import type { County, Measure, NtaData, Topo, TractData, UhfData } from '../lib/data'
+import { loadNta, loadNycTopo, loadTracts, loadTractTopo, loadUhf } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
 import { quantileScale, divergingScale } from '../lib/scales'
 import { fmt } from '../lib/format'
@@ -10,9 +10,21 @@ import { Legend } from '../components/Legend'
 import { CountySearch, MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useAsync, useWidth } from '../components/ui'
 
 export default function NycPage() {
-  const { data, error, loading } = useAsync(() => Promise.all([loadNycTopo(), loadNta(), loadUhf()]))
+  const [q] = useQuery()
+  const wantTracts = q.get('ng') === 'tract'
+  // Queens tract files (~280 KB) load only when that view is chosen; load() caches the rest.
+  const { data, error, loading } = useAsync(
+    () =>
+      Promise.all([
+        loadNycTopo(),
+        loadNta(),
+        loadUhf(),
+        wantTracts ? Promise.all([loadTracts(), loadTractTopo()]) : Promise.resolve(null),
+      ]),
+    [wantTracts],
+  )
   if (error) return <ErrorState error={error} />
-  if (loading || !data)
+  if (loading || !data || (wantTracts && !data[3]))
     return (
       <div className="page">
         <div className="skeleton-line wide" />
@@ -22,7 +34,7 @@ export default function NycPage() {
         </div>
       </div>
     )
-  return <NycView topo={data[0]} nta={data[1]} uhf={data[2]} />
+  return <NycView topo={data[0]} nta={data[1]} uhf={data[2]} tracts={data[3]} />
 }
 
 interface Row {
@@ -37,19 +49,24 @@ interface Row {
 
 const NONRES_FILL = '#dcd6cc'
 
-function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData }) {
+function NycView({ topo, nta, uhf, tracts }: { topo: Topo; nta: NtaData; uhf: UhfData; tracts: [TractData, Topo] | null }) {
   const [q, setQ] = useQuery()
-  const layer = q.get('ng') === 'uhf' ? 'uhf' : 'nta'
-  const ds = layer === 'nta' ? nta : uhf
+  const ng = q.get('ng')
+  const layer = ng === 'uhf' ? 'uhf' : ng === 'tract' && tracts ? 'tract' : 'nta'
+  const ds = layer === 'nta' ? nta : layer === 'uhf' ? uhf : tracts![0]
   const measures: Measure[] = ds.measures
   const rows: Row[] = useMemo(
-    () => (layer === 'nta' ? nta.rows : uhf.rows.map((r) => ({ ...r, residential: true }))),
-    [layer, nta, uhf],
+    () =>
+      layer === 'nta'
+        ? nta.rows
+        : // tracts without a CDC estimate are shown as missing (hatched), not as parks
+          (layer === 'uhf' ? uhf.rows : tracts![0].rows).map((r) => ({ ...r, residential: true })),
+    [layer, nta, uhf, tracts],
   )
   const mid = measures.some((m) => m.id === q.get('nm')) ? q.get('nm')! : 'diabetes'
   const mi = measures.findIndex((m) => m.id === mid)
   const m = measures[mi]
-  const focus = q.get('nz') === 'all' ? null : 'Queens'
+  const focus = layer === 'tract' || q.get('nz') !== 'all' ? 'Queens' : null
   const mode = q.get('mode') === 'diff' ? 'diff' : 'value'
   const city = ds.city[mi]
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows])
@@ -78,7 +95,7 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
     [byId, scale, mi],
   )
 
-  const placeWord = focus ? `${focus} neighborhoods` : 'NYC neighborhoods'
+  const placeWord = layer === 'tract' ? 'Queens census tracts' : focus ? `${focus} neighborhoods` : 'NYC neighborhoods'
   const takeaway = rangeTakeaway(
     m,
     inView.filter((r) => r.values[mi] !== null).map((r) => ({ name: r.name, value: r.values[mi]! })),
@@ -93,14 +110,18 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
   const missingNote =
     layer === 'nta'
       ? `No data${missingCount ? ` (${missingCount} in view)` : ''}. Solid gray: parks, cemeteries and airports with few or no residents`
-      : `No data${missingCount ? ` (${missingCount} in view)` : ''}`
+      : layer === 'tract'
+        ? `No estimate for ${missingCount} ${missingCount === 1 ? 'tract' : 'tracts'}`
+        : `No data${missingCount ? ` (${missingCount} in view)` : ''}`
 
   const ranked = [...inView].filter((r) => r.values[mi] !== null).sort((a, b) => b.values[mi]! - a.values[mi]!)
 
   return (
     <div className="page" data-ready="true">
       <header className="page-head">
-        <p className="kicker">New York City · {layer === 'nta' ? 'Neighborhood Tabulation Areas' : 'United Hospital Fund neighborhoods'}</p>
+        <p className="kicker">
+          New York City · {layer === 'nta' ? 'Neighborhood Tabulation Areas' : layer === 'uhf' ? 'United Hospital Fund neighborhoods' : 'Queens census tracts'}
+        </p>
         <h1 className="takeaway">{takeaway}</h1>
       </header>
 
@@ -115,6 +136,10 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
             <input type="radio" name="ng" checked={layer === 'uhf'} onChange={() => setQ({ ng: 'uhf', nc: null }, { replace: true })} />
             42 UHF areas
           </label>
+          <label className={layer === 'tract' ? 'on' : ''}>
+            <input type="radio" name="ng" checked={layer === 'tract'} onChange={() => setQ({ ng: 'tract', nc: null }, { replace: true })} />
+            Queens tracts
+          </label>
         </fieldset>
         <MeasurePicker measures={measures} value={mid} onChange={(v) => setQ({ nm: v }, { replace: true })} />
         <fieldset className="segmented">
@@ -128,6 +153,7 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
             vs. NYC
           </label>
         </fieldset>
+        {layer !== 'tract' && (
         <fieldset className="segmented">
           <legend className="field-label">Show</legend>
           <label className={focus ? 'on' : ''}>
@@ -139,11 +165,12 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
             All five boroughs
           </label>
         </fieldset>
+        )}
         <CountySearch
           counties={searchItems}
           value={selected?.id ?? null}
-          label="Find a neighborhood"
-          placeholder="Type a neighborhood…"
+          label={layer === 'tract' ? 'Find a tract' : 'Find a neighborhood'}
+          placeholder={layer === 'tract' ? 'Tract number or neighborhood…' : 'Type a neighborhood…'}
           onChange={(id) => {
             const r = id ? byId.get(id) : null
             setQ({ nc: id, nz: r && focus && r.borough !== focus ? 'all' : q.get('nz') }, { replace: true })
@@ -158,14 +185,15 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
             <NycMap
               topo={topo}
               layer={layer}
+              layerTopo={layer === 'tract' ? tracts![1] : undefined}
               fill={fill}
               selectedId={selected?.id}
               focusBorough={focus}
-              ariaLabel={`Map of ${m.label} by ${layer === 'nta' ? 'NYC neighborhood tabulation area' : 'UHF neighborhood'}${focus ? ', zoomed to Queens' : ''}. ${takeaway}`}
+              ariaLabel={`Map of ${m.label} by ${layer === 'nta' ? 'NYC neighborhood tabulation area' : layer === 'uhf' ? 'UHF neighborhood' : 'Queens census tract'}${focus ? ', zoomed to Queens' : ''}. ${takeaway}`}
               onHover={(id, pos) => setHover(id && pos ? { id, ...pos } : null)}
               onSelect={(id) => setQ({ nc: id === selected?.id ? null : id }, { replace: true })}
             />
-            {focus && (
+            {focus && layer !== 'tract' && (
               <button type="button" className="map-reset" onClick={() => setQ({ nz: 'all' }, { replace: true })}>
                 Show all five boroughs
               </button>
@@ -190,7 +218,9 @@ function NycView({ topo, nta, uhf }: { topo: Topo; nta: NtaData; uhf: UhfData })
           <figcaption>
             <SourceNote>
               {m.label}. Source: {m.source}, {m.year}.{' '}
-              {layer === 'nta'
+              {layer === 'tract'
+                ? 'CDC’s census-tract estimates for 2020 tracts, with Census Bureau 2024 tract boundaries (all-water tracts omitted). CDC notes that the smaller the area, the wider the confidence interval: read single tracts with care.'
+                : layer === 'nta'
                 ? 'Census tracts aggregated to 2020 Neighborhood Tabulation Areas (NYC Department of City Planning) — weighted by adult population for CDC estimates; counts summed for Census data.'
                 : 'United Hospital Fund (UHF42) neighborhoods are the areas the NYC Community Health Survey reports on. * = based on small numbers, interpret with caution.'}{' '}
               <a href={hrefFor({ view: 'about' })}>About the data</a>

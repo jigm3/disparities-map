@@ -94,3 +94,11 @@ All files were downloaded on **2026-12-09 (UTC)** by `scripts/download.ts`.
 | Pages | Methodology https://www.cdc.gov/places/methodology/index.html (page date Dec. 7, 2025) · FAQ https://www.cdc.gov/places/faqs/index.html (Dec. 11, 2025) · measure definitions: Health Outcomes https://www.cdc.gov/places/measure-definitions/health-outcomes.html (Oct. 29, 2024), Health Risk Behaviors …/health-risk-behaviors.html (Oct. 29, 2024), Prevention …/prevention.html (Dec. 11, 2025), Health Status …/health-status.html (Oct. 29, 2024) |
 | Read | 2026-12-09, with a web-reading tool. The download script got HTTP 403 for these pages (see BLOCKERS.md), so there are no local copies. |
 | Used for | About page: CDC's measure definitions, the modeling method and its limits. Each is a short verbatim quote with a link to its page. |
+
+## US Census Bureau: Cartographic Boundary File, New York census tracts, 2024
+
+| | |
+|---|---|
+| URL | https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_36_tract_500k.zip → `cb_2024_36_tract_500k.zip` (1:500,000; 2020 tract geography, as in PLACES 2025) |
+| Downloaded | 2026-12-09 |
+| Used for | NYC › Queens tracts view. Queens tracts (COUNTYFP 081) with land area > 0 go into `public/data/queens-tracts.topo.json`. Values are CDC PLACES tract estimates (`places_tract_2025_nyc.csv`) and ACS 2020–2024 tract counts. |

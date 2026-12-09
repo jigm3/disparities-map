@@ -55,6 +55,13 @@ export interface NtaData {
   rows: NtaRow[]
 }
 
+export interface TractData {
+  measures: Measure[]
+  city: (number | null)[]
+  queens: (number | null)[]
+  rows: NtaRow[]
+}
+
 export interface UhfRow {
   id: string
   name: string
@@ -112,4 +119,6 @@ export const loadUsTopo = () => load<Topo>('us-counties.topo.json')
 export const loadNycTopo = () => load<Topo>('nyc.topo.json')
 export const loadNta = () => load<NtaData>('nyc-nta.json')
 export const loadUhf = () => load<UhfData>('nyc-uhf.json')
+export const loadTracts = () => load<TractData>('nyc-tract.json')
+export const loadTractTopo = () => load<Topo>('queens-tracts.topo.json')
 export const loadAsian = () => load<AsianGroups>('asian-groups.json')

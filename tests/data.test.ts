@@ -210,3 +210,30 @@ describe('state values (state-level toggle)', () => {
     expect(state('36').values[idx('lifeexp')]).toBeCloseTo(Number(chr.get('36000')!['Life Expectancy raw value']), 1)
   })
 })
+
+describe('Queens census tracts (tract view)', () => {
+  const tr = pub('nyc-tract.json')
+  const placesTracts = new Map(csvParse(raw('places_tract_2025_nyc.csv')).map((r) => [r.tractfips, r]))
+  const ids = ['diabetes', 'obesity', 'depression', 'bphigh', 'csmoking', 'access2', 'checkup', 'mhlth']
+
+  it('every row is a Queens tract and every PLACES value equals the raw tract file', () => {
+    expect(tr.rows.length).toBeGreaterThan(600)
+    let checked = 0
+    for (const row of tr.rows) {
+      expect(row.id.startsWith('36081')).toBe(true)
+      const p = placesTracts.get(row.id)
+      ids.forEach((m, i) => {
+        const v = p?.[`${m}_crudeprev`]
+        if (!p || v === '' || v === undefined || Number(p.totalpop18plus) === 0) return
+        expect(row.values[i]).toBeCloseTo(Number(v), 1)
+        checked++
+      })
+    }
+    expect(checked).toBeGreaterThan(4000)
+  })
+  it('tracts without a CDC estimate are null, never zero-filled', () => {
+    for (const row of tr.rows) {
+      if (!placesTracts.has(row.id)) ids.forEach((_, i) => expect(row.values[i]).toBeNull())
+    }
+  })
+})

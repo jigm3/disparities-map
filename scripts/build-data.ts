@@ -276,7 +276,7 @@ async function buildCountyShapes() {
   return { topo, features }
 }
 
-function buildNycShapes() {
+function buildNycShapes(tractFc: FeatureCollection) {
   const nta = JSON.parse(readRaw('nyc_nta2020.geojson')) as FeatureCollection
   const uhf = JSON.parse(readRaw('nyc_ehdp_uhf42.geojson')) as FeatureCollection
   const ntaFeatures: Feature[] = nta.features.map((f) => ({
@@ -297,6 +297,15 @@ function buildNycShapes() {
       properties: { name: f.properties!.GEONAME, borough: f.properties!.BOROUGH },
       geometry: f.geometry as Geometry,
     }))
+  // Queens census tracts with land (all-water tracts dropped), for the tract view
+  const tractFeatures: Feature[] = tractFc.features
+    .filter((f) => f.properties!.COUNTYFP === '081' && Number(f.properties!.ALAND) > 0)
+    .map((f) => ({
+      type: 'Feature',
+      id: String(f.properties!.GEOID),
+      properties: { name: `Tract ${f.properties!.NAME}`, borough: 'Queens' },
+      geometry: f.geometry as Geometry,
+    }))
   let topo = topology(
     {
       nta: { type: 'FeatureCollection', features: ntaFeatures } as FeatureCollection,
@@ -307,7 +316,13 @@ function buildNycShapes() {
   topo = presimplify(topo, sphericalTriangleArea)
   topo = simplify(topo, simplifyQuantile(topo, 0.35))
   topo = quantize(topo, 1e5)
-  return { topo, ntaFeatures, uhfFeatures }
+  // Tracts in their own file (only the tract view loads it); same lon/lat coordinates, so the
+  // client projects them with the projection fitted to the NTA layer.
+  let tractTopo = topology({ tract: { type: 'FeatureCollection', features: tractFeatures } as FeatureCollection }, 1e6) as unknown as Topology
+  tractTopo = presimplify(tractTopo, sphericalTriangleArea)
+  tractTopo = simplify(tractTopo, simplifyQuantile(tractTopo, 0.35))
+  tractTopo = quantize(tractTopo, 1e5)
+  return { topo, ntaFeatures, uhfFeatures, tractFeatures, tractTopo }
 }
 
 
@@ -525,7 +540,8 @@ async function main() {
   // ---------------------------------------------------------------------------
   // NYC
   // ---------------------------------------------------------------------------
-  const { topo: nycTopo, ntaFeatures, uhfFeatures } = buildNycShapes()
+  const { topo: nycTopo, ntaFeatures, uhfFeatures, tractFeatures, tractTopo } = buildNycShapes(await readZippedShapefile('cb_2024_36_tract_500k.zip'))
+  writeOut('queens-tracts.topo.json', tractTopo)
   writeOut('nyc.topo.json', nycTopo)
 
   // ---- NTA: PLACES tracts + ACS tracts aggregated
@@ -591,6 +607,40 @@ async function main() {
     }
   }).sort((a, b) => a.id.localeCompare(b.id))
   const cityAgg = aggregate(equiv.map((e) => e.geoid!))
+
+  // ---- Queens census tracts (stretch: tract view). Each tract's own PLACES and ACS values,
+  // through the same aggregate() so a one-tract "aggregate" is the tract value itself.
+  const ntaOfTract = new Map(equiv.map((e) => [e.geoid!, e.ntaname!]))
+  const tractRows = tractFeatures
+    .map((f) => {
+      const id = String(f.id)
+      const agg = aggregate([id])
+      return {
+        id,
+        name: `${f.properties!.name as string}${ntaOfTract.has(id) ? ` (${ntaOfTract.get(id)})` : ''}`,
+        borough: 'Queens',
+        residential: tractById.has(id) && agg.values.slice(0, PLACES_IDS.length).some((v) => v !== null),
+        adults: agg.adults,
+        values: agg.values,
+      }
+    })
+    .sort((a, b) => a.id.localeCompare(b.id))
+  const queensAgg = aggregate(equiv.filter((e) => e.countyfips === '081').map((e) => e.geoid!))
+  writeOut('nyc-tract.json', {
+    measures: ntaMeasures.map((m) => ({
+      ...m,
+      source: m.source.replace(' (census tracts, aggregated to NTAs)', ' (census tracts)'),
+      aggregation: undefined,
+    })),
+    city: cityAgg.values,
+    queens: queensAgg.values,
+    rows: tractRows,
+  })
+  report.queensTracts = {
+    shapes: tractFeatures.length,
+    withPlaces: tractRows.filter((r) => r.residential).length,
+    withoutPlaces: tractRows.filter((r) => !r.residential).map((r) => r.name),
+  }
   const ntaMissing: Record<string, string[]> = {}
   ntaMeasures.forEach((m, i) => {
     const list = ntaRows.filter((r) => r.values[i] === null).map((r) => `${r.id} ${r.name}${r.residential ? '' : ' (non-residential)'}`)

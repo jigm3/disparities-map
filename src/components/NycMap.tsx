@@ -11,9 +11,12 @@ export const NYC_H = 760
 
 export type NycFeature = Feature<Geometry, { name: string; borough: string; residential?: boolean }> & { id: string }
 
-export function useNycFeatures(topo: Topo, layer: 'nta' | 'uhf') {
+export type NycLayer = 'nta' | 'uhf' | 'tract'
+
+export function useNycFeatures(topo: Topo, layer: NycLayer, layerTopo?: Topo) {
   return useMemo(() => {
-    const fc = feature(topo, topo.objects[layer] as GeometryCollection) as unknown as FeatureCollection<Geometry, NycFeature['properties']>
+    const src = layerTopo ?? topo
+    const fc = feature(src, src.objects[layer] as GeometryCollection) as unknown as FeatureCollection<Geometry, NycFeature['properties']>
     const all = feature(topo, topo.objects.nta as GeometryCollection) as unknown as FeatureCollection
     // One projection for both layers, fitted to the whole city, so switching layers keeps the frame.
     const projection = geoMercator().fitExtent(
@@ -26,12 +29,14 @@ export function useNycFeatures(topo: Topo, layer: 'nta' | 'uhf') {
     const path = geoPath(projection)
     const features = (fc.features as NycFeature[]).map((f) => ({ id: String(f.id), f, d: path(f) ?? '', bounds: path.bounds(f) }))
     return { features, path }
-  }, [topo, layer])
+  }, [topo, layer, layerTopo])
 }
 
 interface Props {
   topo: Topo
-  layer: 'nta' | 'uhf'
+  layer: NycLayer
+  /** topology holding the layer when it isn't in `topo` (Queens tracts); projected in `topo`'s frame */
+  layerTopo?: Topo
   fill: (id: string) => string
   selectedId?: string | null
   /** borough name to zoom to, or null for all five */
@@ -41,8 +46,8 @@ interface Props {
   ariaLabel: string
 }
 
-export function NycMap({ topo, layer, fill, selectedId, focusBorough, onHover, onSelect, ariaLabel }: Props) {
-  const { features } = useNycFeatures(topo, layer)
+export function NycMap({ topo, layer, layerTopo, fill, selectedId, focusBorough, onHover, onSelect, ariaLabel }: Props) {
+  const { features } = useNycFeatures(topo, layer, layerTopo)
   const svgRef = useRef<SVGSVGElement>(null)
   const gRef = useRef<SVGGElement>(null)
   const first = useRef(true)
