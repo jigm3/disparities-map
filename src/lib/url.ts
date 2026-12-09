@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore, type MouseEvent } from 'react'
+import { useSyncExternalStore, type MouseEvent } from 'react'
 
 /**
  * App state lives in the query string so every view is shareable:
@@ -9,31 +9,36 @@ const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
 window.addEventListener('popstate', notify)
 
-function subscribe(l: () => void) {
+export function subscribe(l: () => void) {
   listeners.add(l)
   return () => listeners.delete(l)
 }
 const getSearch = () => window.location.search
 
-export function useQuery(): [URLSearchParams, (patch: Record<string, string | null>, opts?: { replace?: boolean }) => void] {
-  const search = useSyncExternalStore(subscribe, getSearch)
-  const params = new URLSearchParams(search)
-  const set = useCallback((patch: Record<string, string | null>, opts: { replace?: boolean } = {}) => {
-    const next = new URLSearchParams(window.location.search)
-    for (const [k, v] of Object.entries(patch)) {
-      if (v === null || v === '') next.delete(k)
-      else next.set(k, v)
-    }
-    const qs = next.toString()
-    const url = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`
-    if (opts.replace) window.history.replaceState(null, '', url)
-    else window.history.pushState(null, '', url)
-    notify()
-  }, [])
-  return [params, set]
+/** Apply a patch to a query string: null or '' removes a key. Returns "?a=1&b=2" or "". */
+export function patchSearch(search: string, patch: Record<string, string | null>): string {
+  const next = new URLSearchParams(search)
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === null || v === '') next.delete(k)
+    else next.set(k, v)
+  }
+  const qs = next.toString()
+  return qs ? `?${qs}` : ''
 }
 
-/** Build an href for a link that keeps the current shared state (measure, county). */
+/** Change the URL's query (keeping path and hash) and tell every useQuery() reader. */
+export function setQuery(patch: Record<string, string | null>, opts: { replace?: boolean } = {}) {
+  const url = `${window.location.pathname}${patchSearch(window.location.search, patch)}${window.location.hash}`
+  if (opts.replace) window.history.replaceState(null, '', url)
+  else window.history.pushState(null, '', url)
+  notify()
+}
+
+export function useQuery(): [URLSearchParams, typeof setQuery] {
+  const search = useSyncExternalStore(subscribe, getSearch)
+  return [new URLSearchParams(search), setQuery]
+}
+
 /** Client-side navigation for in-app links (lets modified clicks open a new tab as usual). */
 export function navigate(e: MouseEvent<HTMLAnchorElement>, patch: Record<string, string | null>, hash = '') {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
@@ -48,12 +53,7 @@ export function startTour() {
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
+/** Build an href for a link that keeps the current shared state (measure, county). */
 export function hrefFor(patch: Record<string, string | null>): string {
-  const next = new URLSearchParams(window.location.search)
-  for (const [k, v] of Object.entries(patch)) {
-    if (v === null || v === '') next.delete(k)
-    else next.set(k, v)
-  }
-  const qs = next.toString()
-  return `${window.location.pathname}${qs ? `?${qs}` : ''}`
+  return `${window.location.pathname}${patchSearch(window.location.search, patch)}`
 }

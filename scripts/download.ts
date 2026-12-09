@@ -17,10 +17,13 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { csvParse } from 'd3-dsv'
 import { unzipSync } from 'fflate'
 
-const RAW = join(process.cwd(), 'data', 'raw')
+// DOWNLOAD_ROOT lets the tests replay downloads into a scratch folder (paths in the manifest stay relative).
+const ROOT = process.env.DOWNLOAD_ROOT ?? process.cwd()
+const RAW = join(ROOT, 'data', 'raw')
 const LARGE = join(RAW, 'large')
 const LARGE_BYTES = 25 * 1024 * 1024
 
@@ -43,11 +46,11 @@ interface Source {
 const enc = encodeURIComponent
 
 // GEO_IDs kept in the committed ACS extracts
-const ACS_KEEP = new RegExp(
+export const ACS_KEEP = new RegExp(
   `^(0100000US\\||0400000US\\d{2}\\||0500000US\\d{5}\\||1400000US36(${NYC_COUNTIES.join('|')})\\d{6}\\|)`,
 )
 
-const SOURCES: Source[] = [
+export const SOURCES: Source[] = [
   // ---------- CDC PLACES, 2025 release ----------
   {
     file: 'places_county_2025.csv',
@@ -257,7 +260,7 @@ const SOURCES: Source[] = [
   },
 ]
 
-interface ManifestEntry {
+export interface ManifestEntry {
   file: string
   path: string
   url: string
@@ -269,7 +272,7 @@ interface ManifestEntry {
   downloadedAt: string
 }
 
-function summarize(kind: Kind, text: string): { rows: number; columns: string[] } {
+export function summarize(kind: Kind, text: string): { rows: number; columns: string[] } {
   switch (kind) {
     case 'pdf': {
       // "rows" = number of pages
@@ -326,7 +329,7 @@ function summarize(kind: Kind, text: string): { rows: number; columns: string[] 
   }
 }
 
-async function fetchWithRetry(url: string): Promise<Buffer> {
+export async function fetchWithRetry(url: string, retryDelayMs = 3000): Promise<Buffer> {
   let lastErr: unknown
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
@@ -335,19 +338,20 @@ async function fetchWithRetry(url: string): Promise<Buffer> {
       return Buffer.from(await res.arrayBuffer())
     } catch (err) {
       lastErr = err
-      if (attempt < 2) await new Promise((r) => setTimeout(r, 3000))
+      if (attempt < 2) await new Promise((r) => setTimeout(r, retryDelayMs))
     }
   }
   throw lastErr
 }
 
-function fmtBytes(n: number): string {
+export function fmtBytes(n: number): string {
   if (n >= 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)} MB`
   if (n >= 1024) return `${(n / 1024).toFixed(0)} KB`
   return `${n} B`
 }
 
-async function main() {
+/** Download `only` (file-name fragments; all non-blocked sources if empty). Returns the failures. */
+export async function main(only: string[] = process.argv.slice(2), retryDelayMs = 3000) {
   mkdirSync(LARGE, { recursive: true })
   const manifestPath = join(RAW, 'manifest.json')
   const previous: ManifestEntry[] = existsSync(manifestPath)
@@ -357,18 +361,17 @@ async function main() {
   const failures: { file: string; url: string; error: string }[] = []
 
   // Optional: `npm run download -- b02015 places` re-fetches only files whose name contains one of the words.
-  const only = process.argv.slice(2)
   const selected = only.length ? SOURCES.filter((s) => only.some((w) => s.file.includes(w))) : SOURCES.filter((s) => !s.blocked)
 
   for (const src of selected) {
     process.stdout.write(`↓ ${src.file} … `)
     try {
-      const buf = await fetchWithRetry(src.url)
+      const buf = await fetchWithRetry(src.url, retryDelayMs)
       const text = buf.toString(src.kind === 'zip' || src.kind === 'xlsx' || src.kind === 'pdf' ? 'latin1' : 'utf8')
       const { rows, columns } = summarize(src.kind, text)
       const isLarge = buf.length > LARGE_BYTES
       const rel = isLarge ? join('data', 'raw', 'large', src.file) : join('data', 'raw', src.file)
-      writeFileSync(join(process.cwd(), rel), buf)
+      writeFileSync(join(ROOT, rel), buf)
       manifest.set(src.file, {
         file: src.file,
         path: rel,
@@ -384,7 +387,7 @@ async function main() {
 
       if (src.kind === 'zip') {
         // Unpack next to the zip (e.g. data/raw/cb_2024_us_county_5m/*.shp)
-        const dir = join(process.cwd(), rel.replace(/\.zip$/, ''))
+        const dir = join(ROOT, rel.replace(/\.zip$/, ''))
         mkdirSync(dir, { recursive: true })
         for (const [name, bytes] of Object.entries(unzipSync(new Uint8Array(buf)))) {
           writeFileSync(join(dir, name), bytes)
@@ -394,8 +397,8 @@ async function main() {
       if (src.kind === 'pdf') {
         // Plain-text copy for the pipeline (poppler's pdftotext; no PDF library is needed at build time).
         const txtRel = rel.replace(/\.pdf$/, '.txt')
-        execFileSync('pdftotext', ['-layout', join(process.cwd(), rel), join(process.cwd(), txtRel)])
-        const txt = readFileSync(join(process.cwd(), txtRel))
+        execFileSync('pdftotext', ['-layout', join(ROOT, rel), join(ROOT, txtRel)])
+        const txt = readFileSync(join(ROOT, txtRel))
         const txtFile = src.file.replace(/\.pdf$/, '.txt')
         manifest.set(txtFile, {
           file: txtFile,
@@ -419,7 +422,7 @@ async function main() {
         const extract = Buffer.from(keep.join('\n') + '\n', 'utf8')
         const exFile = src.file.replace('.dat', '_extract.dat')
         const exRel = join('data', 'raw', exFile)
-        writeFileSync(join(process.cwd(), exRel), extract)
+        writeFileSync(join(ROOT, exRel), extract)
         manifest.set(exFile, {
           file: exFile,
           path: exRel,
@@ -453,6 +456,8 @@ async function main() {
     for (const f of failures) console.log(`- ${f.file}: ${f.error} (${f.url})`)
     process.exitCode = 1
   }
+  return failures
 }
 
-main()
+// Run only when executed directly (npm run download), not when the tests import this file.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

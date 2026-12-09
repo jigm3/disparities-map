@@ -18,6 +18,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { csvParse } from 'd3-dsv'
 import { geoAlbersUsa } from 'd3-geo'
 import { geoProject } from 'd3-geo-projection'
@@ -32,8 +33,8 @@ import type { Topology as TopologyBase, Objects, GeometryCollection, Polygon, Mu
 type Topology = TopologyBase<Objects<{}>>
 
 const RAW = join(process.cwd(), 'data', 'raw')
-const OUT = join(process.cwd(), 'public', 'data')
-mkdirSync(OUT, { recursive: true })
+// BUILD_DATA_OUT lets the tests rebuild everything into a scratch folder and compare it with public/data.
+const OUT = process.env.BUILD_DATA_OUT ?? join(process.cwd(), 'public', 'data')
 
 const readRaw = (f: string) => readFileSync(join(RAW, f), 'utf8')
 const writeOut = (f: string, data: unknown) => {
@@ -425,8 +426,9 @@ export interface CountyRow {
   leCi: [number, number] | null
 }
 
-async function main() {
-  console.log('Building public/data …')
+export async function main() {
+  mkdirSync(OUT, { recursive: true })
+  console.log(`Building ${OUT} …`)
   const report: Record<string, unknown> = {}
 
   // ---- Shapes
@@ -906,7 +908,10 @@ async function main() {
   for (const [k, v] of Object.entries(uhfMissing)) console.log(`  UHF missing ${k}: ${v.join(', ')}`)
 }
 
-main().catch((e) => {
-  console.error(e)
-  process.exit(1)
-})
+// Run only when executed directly (npm run build-data), not when the tests import this file.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => {
+    console.error(e)
+    process.exit(1)
+  })
+}

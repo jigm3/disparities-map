@@ -37,7 +37,9 @@ Other commands:
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit and data tests (Vitest): raw-file checksums, county coverage, spot checks against the raw files, formatting and statistics helpers |
+| `npm test` | Unit and data tests (Vitest): raw-file checksums, county coverage, spot checks against the raw files, a full re-run of the data pipeline compared byte-for-byte with `public/data/`, a replay of the downloader against the manifest, and the model code (loading, URL state, story picks, sentences, formats) |
+| `npm run coverage` | The same tests with line coverage of the data and model code (`scripts/build-data.ts`, `scripts/download.ts`, `src/lib/*`); fails below 85% lines |
+| `npm run fact-check` | After `npm run build`: re-derives every number in the app from `data/raw/` and checks the rendered pages; writes the log in `docs/FACT-CHECK.md` |
 | `npm run build` | Type-check and build the static site into `dist/` (served under `/disparities-map/`) |
 | `npm run preview` | Serve the built site at http://localhost:4173/disparities-map/ |
 | `npm run download` | Re-download every raw source into `data/raw/` and update `data/raw/manifest.json` |

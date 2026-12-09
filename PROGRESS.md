@@ -298,3 +298,42 @@ Fixes:
 - `npm test` → `Tests 79 passed (79)`
 - `npm run build` → `✓ built`
 - Visual check of the new life-expectancy note and story part 1 (by eye); the full screenshot rounds are in Parts 4–5.
+
+## Second pass · Part 2: test coverage (2026-12-09)
+
+- `npm run coverage` (Vitest with V8 coverage; config in `vitest.config.ts`) measures the data and model code: `scripts/build-data.ts`, `scripts/download.ts`, and `src/lib/{data,format,insights,scales,storyPicks,url}.ts`. The run fails below 85% lines. `src/lib/exportPng.ts` is left out because it is canvas drawing; `scripts/check-export.mjs` checks it in a real browser.
+- Before: 14.9% lines. After:
+
+| File | Lines | Branches | Functions |
+|---|---:|---:|---:|
+| **All** | **98.94% (659/666)** | 91.16% | 97.24% |
+| scripts/build-data.ts | 98.62% (358/363) | 87.84% | 97.76% |
+| scripts/download.ts | 100% (104/104) | 83.87% | 94.11% |
+| src/lib/data.ts | 100% (19/19) | 100% | 100% |
+| src/lib/format.ts | 100% (28/28) | 100% | 100% |
+| src/lib/insights.ts | 100% (90/90) | 95.79% | 100% |
+| src/lib/scales.ts | 100% (18/18) | 66.66% | 100% |
+| src/lib/storyPicks.ts | 100% (19/19) | 100% | 100% |
+| src/lib/url.ts | 92% (23/25) | 100% | 81.81% |
+
+- What the new tests check:
+  - **`tests/pipeline.test.ts`**
+    - Re-runs the whole data build into a temporary folder. All 11 output files must match the committed `public/data/` byte for byte, apart from the build date. That proves the committed outputs come from `data/raw/`.
+    - Replays the downloader for one source of each of the 12 kinds (csv, Socrata metadata, HTML, xlsx, zip, pipe table, ACS Summary File plus its extract, Census groups, GeoJSON, EHDP columns, JSON array, PDF plus its pdftotext copy). `fetch` serves the committed bytes. The manifest it writes must match the committed one: hash, size, rows and columns.
+    - The failure path: a 404 is retried once, then reported, and the exit code is set.
+    - The helpers: `num`, `chrYears` (including refusing text without the years), `readAcs` (jam values become null), `uninsuredLines` (18 lines), `acsDerived` (zero denominators and missing parts), `readXlsxSheet`, `htmlText`.
+  - **`tests/model.test.ts`**
+    - `load()`: caching, the prefetch hand-off and its fallback, and HTTP errors.
+    - The story picks on the real data, each checked against an independent brute-force search: Robeson, NC / Fairfax, VA out of 610 counties, and the NYC pair within 3 miles.
+    - URL state with a fake window: patching, push and replace, popstate, modified clicks, and the tour.
+    - Every branch of the sentence and format helpers, for every unit.
+    - Every committed measure's source line names its year exactly once.
+- Refactors for testability, with no behaviour change:
+  - `build-data.ts` and `download.ts` export `main()`, run only when called directly, and take their output folder from an environment variable.
+  - `url.ts` has a pure `patchSearch()` and a `setQuery()` that `useQuery`/`hrefFor` share. Before, the patch logic was written twice.
+- Uncovered lines left:
+  - `useQuery`'s two lines, a React hook that the e2e tests exercise.
+  - The build's console summary at the end.
+  - One defensive throw.
+- `npm test` → `Tests 132 passed (132)`
+- `npm run build` → `✓ built`
