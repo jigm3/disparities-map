@@ -96,3 +96,13 @@ describe('format', () => {
     expect(fmt(null, unit('percent'))).toBe('No data')
   })
 })
+
+describe('fmtAxis', () => {
+  it('drops .0 on whole-number ticks only', async () => {
+    const { fmtAxis } = await import('../src/lib/format')
+    expect(fmtAxis(10, 'percent')).toBe('10%')
+    expect(fmtAxis(12.5, 'percent')).toBe('12.5%')
+    expect(fmtAxis(80, 'years')).toBe('80')
+    expect(fmtAxis(50000, 'dollars')).toBe('$50K')
+  })
+})

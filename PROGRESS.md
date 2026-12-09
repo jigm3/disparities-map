@@ -119,3 +119,34 @@
 - `npm test` → `Test Files 3 passed (3) · Tests 66 passed (66)`
 - `npm run build` → `✓ built`
 - Screenshots: screenshots/task8/ (all 12 states × 2 viewports)
+
+## Task 9 · Visual QA loop (2026-12-09)
+
+`scripts/screenshot.ts` (written in task 2 and extended since) captures 12 states × 2 viewports (1440×900 and 390×844), 24 PNGs per round. Story and About are captured full page. Each round was reviewed as contact sheets and crops.
+
+**Round 1** (screenshots/round-1/), critique:
+- Phone legends: the last two tick labels collided ("16.5%27.1%", "41.9%52.9%").
+- Explore axes showed "10.0%" and "0.0%": a needless decimal on whole-number ticks.
+- Zoomed to a state, the details panel still ranked US-wide counties. For Kentucky, where the state has no PLACES data, this was misleading.
+
+Fixes:
+- On phones, the last bin's start tick is hidden.
+- New `fmtAxis()` drops ".0" on whole ticks (unit-tested).
+- The panel now ranks "Highest/Lowest in {state}" when zoomed. If the state has no estimates it says so, with a "Why?" link.
+
+**Round 2** (screenshots/round-2/). The round-1 fixes were confirmed by crops. New critique:
+- About on a phone: the 4-column Data years table cut off the Measures column.
+- The premature-mortality source repeated "New York City Bureau of Vital Statistics" (it came that way from the EHDP metadata).
+- Story part 2: the NYC pair was a speck on a whole-city map, and the text read "X (Manhattan) and Y (Manhattan)".
+- The story said "(see section 5)" but the sections are labeled "Part".
+
+Fixes:
+- Data years becomes labeled stacked cards at ≤600 px.
+- build-data de-duplicates EHDP source lists.
+- The story map zooms to the pair's borough when both are in the same one, and the text reads "Two Manhattan neighborhoods, X and Y, …".
+- Changed to "see part 5".
+
+**Round 3** (screenshots/round-3/). Checked the stacked table (phone), the story part 2 map (phone and desktop) and the source string, all fixed. No overflow at 390 px on any view (task 8 audit). No page errors or console errors during capture.
+
+- `npm test` → `Test Files 3 passed (3) · Tests 67 passed (67)`
+- `npm run build` → `✓ built`

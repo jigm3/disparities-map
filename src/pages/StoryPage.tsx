@@ -212,7 +212,16 @@ function Story({
           <p className="story-num">2</p>
           <h2 id="s2-h">In New York City, a few miles can matter as much</h2>
           <p>
-            Zoom in to neighborhoods and the gaps don’t shrink. {nycPair.a.name} ({nycPair.a.borough}) and {nycPair.b.name} ({nycPair.b.borough}) sit about{' '}
+            Zoom in to neighborhoods and the gaps don’t shrink.{' '}
+            {nycPair.a.borough === nycPair.b.borough ? (
+              <>
+                Two {nycPair.a.borough} neighborhoods, {nycPair.a.name} and {nycPair.b.name}, sit about{' '}
+              </>
+            ) : (
+              <>
+                {nycPair.a.name} ({nycPair.a.borough}) and {nycPair.b.name} ({nycPair.b.borough}) sit about{' '}
+              </>
+            )}
             {nycPair.miles.toFixed(1)} miles apart, center to center. CDC’s model estimates diagnosed diabetes among adults at{' '}
             <strong>{fmt(nycPair.a.values[di], 'percent')}</strong> in the first and <strong>{fmt(nycPair.b.values[di], 'percent')}</strong> in the second —{' '}
             {fmtRatio(nycPair.ratio)} as common. Across the whole country, the figure is {fmt(usDiabetes, 'percent')}.
@@ -222,7 +231,7 @@ function Story({
               topo={nycTopo}
               layer="nta"
               fill={nycFill}
-              focusBorough={null}
+              focusBorough={nycPair.a.borough === nycPair.b.borough ? nycPair.a.borough : null}
               ariaLabel={`Map of New York City neighborhoods with ${nycPair.a.name} and ${nycPair.b.name} highlighted.`}
             />
             <figcaption>
@@ -249,7 +258,7 @@ function Story({
         <h2 id="s3-h">One box, many peoples</h2>
         <p>
           The health estimates on this site are reported by place, not by race or origin. When federal health data are broken out by race, Asian
-          American, Native Hawaiian and Pacific Islander data have often been combined (see section 5). The Census Bureau’s American Community Survey
+          American, Native Hawaiian and Pacific Islander data have often been combined (see part 5). The Census Bureau’s American Community Survey
           goes further: its table {t15.id} (“{t15.title}”) lists <strong>{named.length}</strong> specific Asian groups across {regions.length}{' '}
           regions ({regions.join(', ')}), plus catch-all lines. In Queens, <strong>{namedInQueens.length}</strong> of those {named.length} groups have residents in
           the estimates, from {nf.format(largest.E!)} {largest.label} to {nf.format(smallestNamed.E!)} {smallestNamed.label}.

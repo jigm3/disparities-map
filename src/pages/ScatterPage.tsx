@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { scaleLinear, Delaunay, extent } from 'd3'
 import type { County, CountyData, Topo } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
-import { fmt, fmtTick, lowerFirst } from '../lib/format'
+import { fmt, fmtAxis, lowerFirst } from '../lib/format'
 import { regression, describeR } from '../lib/insights'
 import { UsMap } from '../components/UsMap'
 import { MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useWidth, CountySearch } from '../components/ui'
@@ -127,7 +127,7 @@ function ScatterView({ data, topo }: { data: CountyData; topo: Topo }) {
                 <g key={`y${t}`} transform={`translate(0,${ys(t)})`}>
                   <line x1={M.left} x2={w - M.right} className="grid" />
                   <text x={M.left - 8} dy="0.32em" textAnchor="end" className="tick">
-                    {fmtTick(t, ym.unit)}
+                    {fmtAxis(t, ym.unit)}
                   </text>
                 </g>
               ))}
@@ -135,7 +135,7 @@ function ScatterView({ data, topo }: { data: CountyData; topo: Topo }) {
                 <g key={`x${t}`} transform={`translate(${xs(t)},0)`}>
                   <line y1={M.top} y2={h - M.bottom} className="grid" />
                   <text y={h - M.bottom + 18} textAnchor="middle" className="tick">
-                    {fmtTick(t, xm.unit)}
+                    {fmtAxis(t, xm.unit)}
                   </text>
                 </g>
               ))}

@@ -627,7 +627,7 @@ async function main() {
       short: um.short,
       unit: um.unit,
       higherIsBetter: um.higherIsBetter,
-      source: `NYC DOHMH Environment & Health Data Portal (${mm.Sources})`,
+      source: `NYC DOHMH Environment & Health Data Portal (${[...new Set(mm.Sources.split(';').map((x) => x.trim()).filter(Boolean))].join('; ')})`,
       year: tp.get(latest)!.TimePeriod,
       definition: mm.how_calculated.replace(/<[^>]+>/g, '').trim(),
     })

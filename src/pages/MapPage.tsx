@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { County, CountyData, Measure, Topo } from '../lib/data'
 import { loadCounties, loadUsTopo } from '../lib/data'
-import { useQuery, hrefFor } from '../lib/url'
+import { useQuery, hrefFor, navigate } from '../lib/url'
 import { quantileScale, divergingScale } from '../lib/scales'
 import { fmt } from '../lib/format'
 import { rangeTakeaway, vsReference, percentileOf, betterOrWorse, missingSummary } from '../lib/insights'
@@ -155,7 +155,7 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
           {selected ? (
             <CountyDetails county={selected} data={data} mi={mi} onZoom={() => setQ({ st: selected.id.slice(0, 2) })} onClose={() => setQ({ c: null })} />
           ) : (
-            <UsDetails data={data} mi={mi} onPick={(id) => setQ({ c: id })} />
+            <UsDetails data={data} mi={mi} focusState={focusState} onPick={(id) => setQ({ c: id })} />
           )}
         </aside>
       </div>
@@ -163,11 +163,15 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
   )
 }
 
-function UsDetails({ data, mi, onPick }: { data: CountyData; mi: number; onPick: (id: string) => void }) {
+function UsDetails({ data, mi, focusState, onPick }: { data: CountyData; mi: number; focusState: string | null; onPick: (id: string) => void }) {
   const m = data.measures[mi]
-  const ranked = data.counties.filter((c) => c.values[mi] !== null).sort((a, b) => b.values[mi]! - a.values[mi]!)
-  const top = ranked.slice(0, 5)
-  const bottom = ranked.slice(-5).reverse()
+  // Zoomed to a state: the lists rank that state's counties
+  const pool = focusState ? data.counties.filter((c) => c.id.startsWith(focusState)) : data.counties
+  const stateName = focusState ? pool[0]?.stateName : null
+  const ranked = pool.filter((c) => c.values[mi] !== null).sort((a, b) => b.values[mi]! - a.values[mi]!)
+  const n = Math.min(5, Math.floor(ranked.length / 2))
+  const top = ranked.slice(0, n)
+  const bottom = ranked.slice(ranked.length - n).reverse()
   const List = ({ items, title }: { items: County[]; title: string }) => (
     <div className="rank-list">
       <h3>{title}</h3>
@@ -189,8 +193,19 @@ function UsDetails({ data, mi, onPick }: { data: CountyData; mi: number; onPick:
       <p className="big-number">{fmt(data.us[mi], m.unit)}</p>
       <p className="details-sub">{m.label}</p>
       <p className="hint">Hover over or tap a county to see its value. Click to pin it here.</p>
-      <List items={top} title="Highest" />
-      <List items={bottom} title="Lowest" />
+      {stateName && ranked.length === 0 ? (
+        <p className="empty-note">
+          No {m.short.toLowerCase()} estimates for {stateName} counties.{' '}
+          <a href={hrefFor({ view: 'about' }) + '#missing'} onClick={(e) => navigate(e, { view: 'about' }, '#missing')}>
+            Why?
+          </a>
+        </p>
+      ) : (
+        <>
+          <List items={top} title={stateName ? `Highest in ${stateName}` : 'Highest'} />
+          <List items={bottom} title={stateName ? `Lowest in ${stateName}` : 'Lowest'} />
+        </>
+      )}
     </div>
   )
 }

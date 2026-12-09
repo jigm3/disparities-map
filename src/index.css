@@ -884,7 +884,8 @@ figcaption {
   .legend-tick {
     font-size: 0.68rem;
   }
-  .legend-bin:nth-child(even) .legend-tick:not(.end) {
+  .legend-bin:nth-child(even) .legend-tick:not(.end),
+  .legend-bin:last-child .legend-tick:not(.end) {
     visibility: hidden;
   }
 }
@@ -1596,6 +1597,36 @@ figcaption {
   .measure-def {
     grid-template-columns: 1fr;
   }
+  /* Phone: each row of a stacked table becomes a small labeled card */
+  .about-table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .about-table.stack tr {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.15rem 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .about-table.stack td {
+    display: contents;
+  }
+  .about-table.stack td::before {
+    content: attr(data-label);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding-top: 0.15rem;
+  }
+  .about-table.stack td.nowrap {
+    white-space: normal;
+  }
 }
 
 /* ---------- View change ---------- */
@@ -1607,4 +1638,13 @@ figcaption {
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+.empty-note {
+  margin: 1rem 0;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--rule-strong);
+  background: var(--bg);
+  font-size: 0.9rem;
+  color: var(--ink-2);
 }

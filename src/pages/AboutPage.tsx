@@ -397,7 +397,7 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
       <section className="story-section shown" id="years" aria-labelledby="years-h">
         <h2 id="years-h">Data years</h2>
         <div className="table-wrap">
-          <table className="about-table">
+          <table className="about-table stack">
             <thead>
               <tr>
                 <th scope="col">Source</th>
@@ -409,10 +409,10 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
             <tbody>
               {yearRows.map((r, i) => (
                 <tr key={i}>
-                  <td>{r.source}</td>
-                  <td className="nowrap">{r.year}</td>
-                  <td>{r.geography}</td>
-                  <td>{r.measures.join(', ')}</td>
+                  <td data-label="Source">{r.source}</td>
+                  <td data-label="Data year" className="nowrap">{r.year}</td>
+                  <td data-label="Geography">{r.geography}</td>
+                  <td data-label="Measures">{r.measures.join(', ')}</td>
                 </tr>
               ))}
             </tbody>

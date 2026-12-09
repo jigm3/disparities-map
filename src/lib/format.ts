@@ -33,6 +33,12 @@ export function fmtTick(v: number, unit: Unit): string {
   }
 }
 
+/** Axis tick: like fmtTick, but whole numbers drop the trailing ".0" (10%, not 10.0%). */
+export function fmtAxis(v: number, unit: Unit): string {
+  if ((unit === 'percent' || unit === 'years') && Number.isInteger(v)) return unit === 'percent' ? `${v}%` : String(v)
+  return fmtTick(v, unit)
+}
+
 export function unitWord(m: Measure): string {
   switch (m.unit) {
     case 'percent':
