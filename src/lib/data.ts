@@ -23,6 +23,8 @@ export interface County {
   stateName: string
   pop: number | null
   values: (number | null)[]
+  /** County Health Rankings' 95% interval for life expectancy, where published */
+  leCi?: [number, number] | null
 }
 
 export interface StateRow {

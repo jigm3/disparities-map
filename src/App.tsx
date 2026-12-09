@@ -87,7 +87,7 @@ export default function App() {
       <footer className="site-footer">
         <p>
           Data: CDC PLACES (2025 release), US Census Bureau ACS 2020–2024, NYC Department of Health and Mental Hygiene,
-          NYC Department of City Planning, County Health Rankings &amp; Roadmaps (2025).{' '}
+          NYC Department of City Planning, County Health Rankings &amp; Roadmaps (March 2026 supplemental release).{' '}
           <a href={hrefFor({ view: 'about' })} onClick={(e) => navigate(e, { view: 'about' })}>
             Sources and methods
           </a>

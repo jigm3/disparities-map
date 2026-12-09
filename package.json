@@ -11,7 +11,8 @@
     "test": "vitest run",
     "download": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx scripts/download.ts",
     "build-data": "tsx scripts/build-data.ts",
-    "screenshot": "tsx scripts/screenshot.ts"
+    "screenshot": "tsx scripts/screenshot.ts",
+    "fact-check": "node scripts/fact-check.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

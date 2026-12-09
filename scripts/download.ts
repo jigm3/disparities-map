@@ -13,6 +13,7 @@
  * Node's built-in fetch only honours HTTPS_PROXY when NODE_USE_ENV_PROXY=1,
  * which the npm script sets.
  */
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -28,7 +29,7 @@ const ACS = 'https://api.census.gov/data/2024/acs/acs5' // ACS 5-year 2020–202
 const ACS_SF = 'https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF'
 const EHDP = 'https://raw.githubusercontent.com/nychealth/EHDP-data/production'
 
-type Kind = 'html' | 'xlsx' | 'socrata-meta' | 'zip' | 'csv' | 'psv' | 'acs-sf' | 'geojson' | 'ehdp-columns' | 'json-array' | 'census-groups'
+type Kind = 'pdf' | 'html' | 'xlsx' | 'socrata-meta' | 'zip' | 'csv' | 'psv' | 'acs-sf' | 'geojson' | 'ehdp-columns' | 'json-array' | 'census-groups'
 
 interface Source {
   file: string
@@ -242,6 +243,18 @@ const SOURCES: Source[] = [
     kind: 'csv',
     note: 'County Health Rankings & Roadmaps 2025 analytic data (CSV); includes Life Expectancy',
   },
+  {
+    file: 'chr_analytic_supplement_20260325.csv',
+    url: 'https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_supplement_20260325%5B1%5D.csv',
+    kind: 'csv',
+    note: 'County Health Rankings & Roadmaps, Supplemental Data Release (March 25, 2026): updated measures released after the 2025 Annual Data Release, including Life Expectancy (v147)',
+  },
+  {
+    file: 'chr_supplement_codebook_20260325.pdf',
+    url: 'https://www.countyhealthrankings.org/sites/default/files/media/document/Analytic_Dataset_Codebook_Supplemental_Release_20260325%5B1%5D.pdf',
+    kind: 'pdf',
+    note: 'CHR&R "Analytic Dataset Codebook: Supplemental Data Release (March 25, 2026)": lists each measure\'s data source and years. Its text is extracted with pdftotext -layout to the .txt file of the same name',
+  },
 ]
 
 interface ManifestEntry {
@@ -258,6 +271,10 @@ interface ManifestEntry {
 
 function summarize(kind: Kind, text: string): { rows: number; columns: string[] } {
   switch (kind) {
+    case 'pdf': {
+      // "rows" = number of pages
+      return { rows: (text.match(/\/Type\s*\/Page[^s]/g) ?? []).length, columns: ['pdf'] }
+    }
     case 'csv': {
       const rows = csvParse(text)
       return { rows: rows.length, columns: rows.columns }
@@ -347,7 +364,7 @@ async function main() {
     process.stdout.write(`↓ ${src.file} … `)
     try {
       const buf = await fetchWithRetry(src.url)
-      const text = buf.toString(src.kind === 'zip' || src.kind === 'xlsx' ? 'latin1' : 'utf8')
+      const text = buf.toString(src.kind === 'zip' || src.kind === 'xlsx' || src.kind === 'pdf' ? 'latin1' : 'utf8')
       const { rows, columns } = summarize(src.kind, text)
       const isLarge = buf.length > LARGE_BYTES
       const rel = isLarge ? join('data', 'raw', 'large', src.file) : join('data', 'raw', src.file)
@@ -372,6 +389,26 @@ async function main() {
         for (const [name, bytes] of Object.entries(unzipSync(new Uint8Array(buf)))) {
           writeFileSync(join(dir, name), bytes)
         }
+      }
+
+      if (src.kind === 'pdf') {
+        // Plain-text copy for the pipeline (poppler's pdftotext; no PDF library is needed at build time).
+        const txtRel = rel.replace(/\.pdf$/, '.txt')
+        execFileSync('pdftotext', ['-layout', join(process.cwd(), rel), join(process.cwd(), txtRel)])
+        const txt = readFileSync(join(process.cwd(), txtRel))
+        const txtFile = src.file.replace(/\.pdf$/, '.txt')
+        manifest.set(txtFile, {
+          file: txtFile,
+          path: txtRel,
+          url: src.url,
+          note: `Text of ${src.file}, extracted with pdftotext -layout`,
+          bytes: txt.length,
+          sha256: createHash('sha256').update(txt).digest('hex'),
+          rows: txt.toString('utf8').split('\n').length,
+          columns: ['text'],
+          downloadedAt: new Date().toISOString(),
+        })
+        console.log(`  → ${txtFile}: ${fmtBytes(txt.length)}`)
       }
 
       if (src.kind === 'acs-sf') {

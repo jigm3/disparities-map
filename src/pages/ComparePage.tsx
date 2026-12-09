@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { County, CountyData } from '../lib/data'
 import { loadCounties } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
-import { fmt, lowerFirst } from '../lib/format'
+import { fmt, lowerFirst, sourceLine } from '../lib/format'
 import { gapSentence } from '../lib/insights'
 import { CountySearch, EmptyState, ExportButton, ErrorState, Skeleton, SourceNote, useAsync } from '../components/ui'
 
@@ -63,7 +63,7 @@ function CompareView({ data }: { data: CountyData }) {
     return gapSentence(data.measures[bi], { name: label(a), v: a.values[bi] }, { name: label(b), v: b.values[bi] })
   }, [a, b, data])
 
-  const sources = [...new Set(data.measures.map((m) => (m.source.includes(m.year) ? m.source : `${m.source} (${m.year})`)))]
+  const sources = [...new Set(data.measures.map(sourceLine))]
 
   return (
     <div className="page" data-ready="true">

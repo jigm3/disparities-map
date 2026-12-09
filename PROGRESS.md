@@ -278,3 +278,23 @@ Fixes:
 - `npm run lint` (oxlint): 0 errors. Fixed one real warning: the map's Highest/Lowest lists were a component defined inside render, so they remounted every time. Now a module-level `RankList`; checked that California's lists render and that clicking pins the county. The 7 warnings left are style-level: fast-refresh export rules, setState in effects.
 - `npm test` → `Tests 76 passed (76)`
 - `npm run build` → `✓ built`
+
+## Second pass · Part 1: fact-check (2026-12-09)
+
+- Log: **docs/FACT-CHECK.md**. Checker: `scripts/fact-check.mjs` (`npm run fact-check` after `npm run build`). It re-derives every value with its own code and reads the rendered text of every page.
+- Every source re-opened:
+  - All 37 manifest URLs were re-fetched. Every file is identical to its saved copy, apart from two harmless differences: Cloudflare email tokens, and the dataset's view counters.
+  - All 26 CDC quotes are verbatim on the live pages.
+  - The OMH and Federal Register quotes are in saved copies identical to the live pages.
+- Fixed:
+  1. Life expectancy now comes from CHR's March 2026 supplemental release (2021–2023), replacing the superseded 2025 annual file. The story's pair is now Robeson, NC 67.3 / Fairfax, VA 85.0.
+  2. Life-expectancy data years now come from the CHR codebook.
+  3. CHR's 95% intervals are shown for extreme and pinned counties (Oliver, ND 107.9, interval 79.0–136.9).
+  4. The premature mortality measure is labelled "age-adjusted rate".
+  5. The US-value weighting now says "adult-population-weighted".
+  6. A duplicated year in source lines is gone; one `sourceLine()` helper writes them all.
+  7. The About page reads the ACS years from the data, and explains the Connecticut gap.
+- Result: `npm run fact-check` → `372 checks, 0 failed`.
+- `npm test` → `Tests 79 passed (79)`
+- `npm run build` → `✓ built`
+- Visual check of the new life-expectancy note and story part 1 (by eye); the full screenshot rounds are in Parts 4–5.

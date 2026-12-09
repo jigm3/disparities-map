@@ -48,10 +48,12 @@ All files were downloaded on **2026-12-09 (UTC)** by `scripts/download.ts`.
 
 | | |
 |---|---|
-| Publisher | University of Wisconsin Population Health Institute, County Health Rankings & Roadmaps |
-| Release | 2025 analytic data (no 2026 file was available at the same URL pattern) |
-| URL | https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025.csv → `chr_analytic_data2025.csv` |
-| Notes | Row 2 of the CSV holds variable codes (`v001_rawvalue`, …), not data. The manifest's 3,205 "rows" includes that code row. Life expectancy is the `Life Expectancy raw value` column (code `v147`). |
+| Publisher | University of Wisconsin Population Health Institute, County Health Rankings & Roadmaps (CHR&R) |
+| Used on the site | **Life expectancy** (measure v147) from the *Supplemental Data Release (March 25, 2026)*, which updated measures after the 2025 Annual Data Release. URL: https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_supplement_20260325%5B1%5D.csv → `chr_analytic_supplement_20260325.csv`. Columns `fipscode`, `v147_rawvalue`, `v147_cilow`, `v147_cihigh`. State rows have county code 000, the US row is 00000. No variable-code row in this file. |
+| Data years | 2021–2023, from the release codebook: "Analytic Dataset Codebook: Supplemental Data Release (March 25, 2026)", https://www.countyhealthrankings.org/sites/default/files/media/document/Analytic_Dataset_Codebook_Supplemental_Release_20260325%5B1%5D.pdf → `chr_supplement_codebook_20260325.pdf`. Its text is extracted with `pdftotext -layout` to `chr_supplement_codebook_20260325.txt`, which `build-data` reads. |
+| Connecticut | The codebook says Connecticut data were not updated in the snapshots and may be reported for counties or planning regions. Life expectancy is published only for the 8 former counties, so the 9 planning regions on the map have none. |
+| Also downloaded (no longer used) | The 2025 Annual Data Release, `analytic_data2025.csv` (https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025.csv → `chr_analytic_data2025.csv`). Row 2 of that CSV holds variable codes. Its life-expectancy values (2020–2022 data, per the CHR measure page) are identical to CHR's current `analytic_data2025_v3.csv`; see docs/FACT-CHECK.md. |
+| Documentation | https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation (read 2026-12-09) |
 
 ## County and state shapes
 

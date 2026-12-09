@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { max as d3max } from 'd3'
 import type { AsianGroups, CountyData, NtaData, Topo } from '../lib/data'
 import { load, loadAsian, loadCounties, loadNta, loadNycTopo, loadUsTopo } from '../lib/data'
-import { fmt, fmtRatio } from '../lib/format'
+import { fmt, fmtRatio, sourceLine } from '../lib/format'
 import { quantileScale } from '../lib/scales'
 import { hrefFor, startTour } from '../lib/url'
 import { pickLifeExpPair, pickNycPair } from '../lib/storyPicks'
@@ -182,7 +182,7 @@ function Story({
           />
           <figcaption>
             <SourceNote>
-              Life expectancy by county; darker = longer. The two counties are outlined. Source: {leM.source} ({leM.year}).{' '}
+              Life expectancy by county; darker = longer. The two counties are outlined. Source: {sourceLine(leM)}.{' '}
               <a href={hrefFor({ view: null, m: 'lifeexp', c: leLo.id, st: null })}>Explore the map</a> ·{' '}
               <a href={hrefFor({ view: 'compare', a: leHi.id, b: leLo.id })}>Compare the two</a>
             </SourceNote>

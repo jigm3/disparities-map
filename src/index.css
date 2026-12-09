@@ -208,6 +208,12 @@ main {
   max-width: 34em;
   text-wrap: balance;
 }
+.takeaway-note {
+  margin: 0.5rem 0 0;
+  max-width: 50em;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
 .dek {
   font-size: 1.05rem;
   color: var(--ink-2);

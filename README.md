@@ -61,7 +61,7 @@ Full details, exact URLs and download dates are in [SOURCES.md](SOURCES.md). Per
 - **US Census Bureau, 2024 ACS Code Lists** and **2024 cartographic boundary files**
 - **NYC Department of Health and Mental Hygiene, Environment & Health Data Portal**: Community Health Survey and other neighborhood indicators
 - **NYC Department of City Planning**: 2020 Neighborhood Tabulation Areas and the tract-to-NTA equivalency
-- **County Health Rankings & Roadmaps, 2025**: life expectancy
+- **County Health Rankings & Roadmaps, Supplemental Data Release (March 2026)**: life expectancy, 2021–2023 data, with its 95% intervals
 - Quoted documents: HHS Office of Minority Health, "Asian American Health", and OMB's 2024 revision of Statistical Policy Directive No. 15 (Federal Register)
 
 ## Limitations

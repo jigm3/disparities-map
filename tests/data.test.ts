@@ -117,8 +117,8 @@ describe('value ranges', () => {
 describe('spot check: 6 counties match the raw files exactly', () => {
   const SPOT = ['06037', '36081', '28049', '02020', '09110', '21111'] // Los Angeles CA, Queens NY, Hinds MS, Anchorage AK, Capitol CT, Jefferson KY
   const places = new Map(csvParse(raw('places_county_2025.csv')).map((r) => [r.countyfips, r]))
-  const chrRows = csvParse(raw('chr_analytic_data2025.csv')).slice(1)
-  const chr = new Map(chrRows.map((r) => [r['5-digit FIPS Code'], r]))
+  // Life expectancy: County Health Rankings' March 2026 supplemental release (no code row in this file)
+  const chr = new Map(csvParse(raw('chr_analytic_supplement_20260325.csv')).map((r) => [r.fipscode, r]))
   const acsRow = (table: string, geo: string) => {
     const lines = raw(`acsdt5y2024-${table}_extract.dat`).split('\n')
     const head = lines[0].split('|')
@@ -144,7 +144,7 @@ describe('spot check: 6 counties match the raw files exactly', () => {
       .map((n) => ins[`B27001_E${String(n).padStart(3, '0')}`])
       .reduce((a, b) => a + b, 0)
     expect(row.values[idx('uninsured')]).toBe(Math.round((1000 * noIns) / ins.B27001_E001) / 10)
-    const le = chr.get(fips)?.['Life Expectancy raw value'] ?? ''
+    const le = chr.get(fips)?.v147_rawvalue ?? ''
     // Blank in the raw CHR file (e.g. Connecticut planning regions) must stay null
     expect(row.values[idx('lifeexp')]).toBe(le === '' ? null : Math.round(10 * Number(le)) / 10)
   })
@@ -182,7 +182,7 @@ describe('story facts come from saved documents', () => {
 
 describe('state values (state-level toggle)', () => {
   const places = csvParse(raw('places_county_2025.csv'))
-  const chr = new Map(csvParse(raw('chr_analytic_data2025.csv')).slice(1).map((r) => [r['5-digit FIPS Code'], r]))
+  const chr = new Map(csvParse(raw('chr_analytic_supplement_20260325.csv')).map((r) => [r.fipscode, r]))
   const b19013 = raw('acsdt5y2024-b19013_extract.dat').split('\n')
   const idx = (id: string) => counties.measures.findIndex((m: { id: string }) => m.id === id)
   const state = (st: string) => counties.states.find((s: { id: string }) => s.id === st)
@@ -207,7 +207,7 @@ describe('state values (state-level toggle)', () => {
     const head = b19013[0].split('|')
     const cells = b19013.find((l) => l.startsWith('0400000US36|'))!.split('|')
     expect(state('36').values[idx('income')]).toBe(Number(cells[head.indexOf('B19013_E001')]))
-    expect(state('36').values[idx('lifeexp')]).toBeCloseTo(Number(chr.get('36000')!['Life Expectancy raw value']), 1)
+    expect(state('36').values[idx('lifeexp')]).toBeCloseTo(Number(chr.get('36000')!.v147_rawvalue), 1)
   })
 })
 

@@ -3,8 +3,8 @@ import type { County, CountyData, Measure, StateRow, Topo } from '../lib/data'
 import { loadCounties, loadUsTopo } from '../lib/data'
 import { useQuery, hrefFor, navigate, startTour } from '../lib/url'
 import { quantileScale, divergingScale } from '../lib/scales'
-import { fmt } from '../lib/format'
-import { rangeTakeaway, vsReference, percentileOf, betterOrWorse, missingSummary } from '../lib/insights'
+import { fmt, sourceLine } from '../lib/format'
+import { rangeTakeaway, vsReference, percentileOf, betterOrWorse, missingSummary, uncertainExtremes } from '../lib/insights'
 import { UsMap } from '../components/UsMap'
 import { Legend } from '../components/Legend'
 import { CountySearch, ExportButton, MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useAsync, useWidth } from '../components/ui'
@@ -78,6 +78,18 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
           ),
     [data, m, mi, level],
   )
+  // Life expectancy extremes are often tiny counties with very wide intervals: say so under the headline.
+  const takeawayNote = useMemo(
+    () =>
+      level === 'county' && m.id === 'lifeexp'
+        ? uncertainExtremes(
+            m,
+            data.counties.filter((c) => c.values[mi] !== null).map((c) => ({ name: `${c.name}, ${c.state}`, value: c.values[mi]!, ci: c.leCi })),
+            10,
+          )
+        : null,
+    [data, m, mi, level],
+  )
 
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
   const [wrapRef, wrapW] = useWidth<HTMLDivElement>()
@@ -105,6 +117,7 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
           US {level === 'state' ? 'states' : 'counties'} · {m.short}
         </p>
         <h1 className="takeaway">{takeaway}</h1>
+        {takeawayNote && <p className="takeaway-note">{takeawayNote}</p>}
         {!q.has('tour') && (
           <button type="button" className="tour-start" onClick={startTour}>
             ▶ Take the 1-minute tour
@@ -210,14 +223,14 @@ function MapView({ data, topo }: { data: CountyData; topo: Topo }) {
                   missingNote,
                   refLabel: 'the US',
                   refValue: us,
-                  source: `${m.label}. Source: ${m.source}, data year ${m.year}. ${level === 'state' && m.stateMethod ? m.stateMethod + ' ' : ''}Gray hatching = no estimate.`,
+                  source: `${m.label}. Source: ${sourceLine(m)}. ${level === 'state' && m.stateMethod ? m.stateMethod + ' ' : ''}Gray hatching = no estimate.`,
                   filename: `${level}-map-${m.id}${mode === 'diff' ? '-vs-us' : ''}.png`,
                 })
               }}
             />
             <SourceNote>
-              {m.label}. Source: {m.source}, data year {m.year}. Gray hatching = no estimate.{' '}
-              {level === 'state' && m.stateMethod ? `${m.stateMethod} ` : m.usMethod ? 'US value is a population-weighted average of counties. ' : ''}
+              {m.label}. Source: {sourceLine(m)}. Gray hatching = no estimate.{' '}
+              {level === 'state' && m.stateMethod ? `${m.stateMethod} ` : m.usMethod ? 'US value is an adult-population-weighted average of counties. ' : ''}
               <a href={hrefFor({ view: 'about' })}>About the data</a>
             </SourceNote>
           </figcaption>
@@ -354,6 +367,11 @@ function CountyDetails({
       <p className="big-number">{fmt(v, m.unit)}</p>
       <p className="details-sub">{m.label}</p>
       {v !== null && <p className="vs">{vsReference(v, data.us[mi], m)}</p>}
+      {m.id === 'lifeexp' && county.leCi && (
+        <p className="muted small">
+          95% interval: {fmt(county.leCi[0], m.unit).replace(/ yrs$/, '')}–{fmt(county.leCi[1], m.unit)} (County Health Rankings &amp; Roadmaps)
+        </p>
+      )}
       {pct !== null && <p className="muted small">Higher than {Math.round(pct * 100)}% of US counties.</p>}
       <div className="details-actions">
         <button type="button" onClick={onZoom}>

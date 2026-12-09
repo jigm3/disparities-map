@@ -156,7 +156,11 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
   const byState = (list: string[], abbr: string) => list.filter((s) => s.endsWith(`, ${abbr}`)).length
   const ky = byState(placesMissing, 'KY')
   const pa = byState(placesMissing, 'PA')
-  const lifeMissing = report.countyMissingValues.lifeexp?.length ?? 0
+  const lifeMissingList = report.countyMissingValues.lifeexp ?? []
+  const lifeMissing = lifeMissingList.length
+  const lifeMissingCt = lifeMissingList.filter((s) => s.startsWith('09')).length
+  const lifeM = counties.measures.find((m) => m.id === 'lifeexp')
+  const acsYear = counties.measures.find((m) => m.id === 'poverty')?.year ?? ''
   const incomeMissing = report.countyMissingValues.income ?? []
   const ntaMissing = report.ntaMissingValues[placesMeasures[0].id]?.length ?? 0
   const notInPlaces = report.counties.shapesNotInPlaces
@@ -350,8 +354,15 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
           </li>
           <li>
             <strong>Census figures have margins of error.</strong> American Community Survey numbers are survey estimates pooled over five years
-            (2020–2024). The Census Bureau publishes a margin of error with each one; the story shows them as ±. They are large for small groups.
+            ({acsYear}). The Census Bureau publishes a margin of error with each one; the story shows them as ±. They are large for small groups.
           </li>
+          {lifeM && (
+            <li>
+              <strong>Life expectancy in small counties is very uncertain.</strong> County Health Rankings &amp; Roadmaps publishes a 95% interval with
+              each county’s life expectancy ({lifeM.year} data). For the smallest counties it can span decades. The map shows the interval for a
+              pinned county and says so under the headline when the highest or lowest county’s interval is very wide.
+            </li>
+          )}
           <li>
             <strong>Survey-based NYC figures are uncertain too.</strong> The Health Department publishes a 95% confidence interval with each UHF
             neighborhood estimate, and marks some with a note that the estimate is based on small numbers. Both appear in the NYC view’s tooltip and
@@ -380,7 +391,8 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
             </li>
           )}
           <li>
-            <strong>Life expectancy</strong>: blank for {nf.format(lifeMissing)} counties in the County Health Rankings file.
+            <strong>Life expectancy</strong>: blank for {nf.format(lifeMissing)} counties in the County Health Rankings file
+            {lifeMissingCt > 0 && <>, {nf.format(lifeMissingCt)} of them Connecticut’s planning regions (the file has Connecticut figures only for its former counties, which the maps no longer use)</>}.
           </li>
           {incomeMissing.length > 0 && (
             <li>
@@ -489,8 +501,12 @@ function About({ counties, nta, uhf, about, report }: { counties: CountyData; nt
             <Ext href="https://www2.census.gov/geo/tiger/GENZ2024/shp/">https://www2.census.gov/geo/tiger/GENZ2024/shp/</Ext>.
           </li>
           <li>
-            University of Wisconsin Population Health Institute. <em>County Health Rankings &amp; Roadmaps</em>, 2025 analytic data.{' '}
-            <Ext href="https://www.countyhealthrankings.org/">https://www.countyhealthrankings.org/</Ext>.
+            University of Wisconsin Population Health Institute. <em>County Health Rankings &amp; Roadmaps</em>, Supplemental Data Release (March 25,
+            2026), analytic data file and Analytic Dataset Codebook.{' '}
+            <Ext href="https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation">
+              https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation
+            </Ext>
+            .
           </li>
           <li>
             NYC Department of Health and Mental Hygiene. <em>Environment &amp; Health Data Portal</em> (Community Health Survey and other indicators).{' '}

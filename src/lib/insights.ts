@@ -147,3 +147,25 @@ export function missingSummary(data: CountyData, mi: number): string {
   return `No data: ${parts.join('; ')}`
 }
 
+
+/**
+ * For a range headline: the extreme places whose published 95% interval is wider than `maxWidth`
+ * (in the measure's units), so the page can say the extreme is uncertain instead of letting it stand alone.
+ */
+export function uncertainExtremes(
+  m: Measure,
+  items: (Named & { ci?: [number, number] | null })[],
+  maxWidth: number,
+): string | null {
+  if (items.length === 0) return null
+  let lo = items[0]
+  let hi = items[0]
+  for (const it of items) {
+    if (it.value < lo.value) lo = it
+    if (it.value > hi.value) hi = it
+  }
+  const wide = [lo, hi].filter((it, i, a) => it.ci && it.ci[1] - it.ci[0] > maxWidth && a.indexOf(it) === i)
+  if (!wide.length) return null
+  const parts = wide.map((it) => `${it.name}, ${fmt(it.ci![0], m.unit).replace(/ yrs$/, '')}–${fmt(it.ci![1], m.unit)}`)
+  return `Figures for small counties are very uncertain. The publisher’s 95% interval: ${parts.join('; ')}.`
+}

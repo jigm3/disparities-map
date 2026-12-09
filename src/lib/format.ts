@@ -67,3 +67,12 @@ export function fmtRatio(r: number): string {
   if (r < 1.1) return `${r.toFixed(2)}×`
   return `${r.toFixed(1)}×`
 }
+
+/**
+ * "CDC PLACES, 2025 release, data year 2023" / "…, data years 2021–2023". The year is left out
+ * when the source name already contains it (the ACS source names carry their years).
+ */
+export function sourceLine(m: Pick<Measure, 'source' | 'year'>): string {
+  if (!m.year || m.source.includes(m.year)) return m.source
+  return `${m.source}, data year${/\d{4}\s*[–-]\s*\d{2,4}/.test(m.year) ? 's' : ''} ${m.year}`
+}

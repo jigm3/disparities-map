@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { scaleLinear, Delaunay, extent } from 'd3'
 import type { County, CountyData, Topo } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
-import { fmt, fmtAxis, lowerFirst } from '../lib/format'
+import { fmt, fmtAxis, lowerFirst, sourceLine } from '../lib/format'
 import { regression, describeR } from '../lib/insights'
 import { UsMap } from '../components/UsMap'
 import { MeasurePicker, Tooltip, SourceNote, Skeleton, ErrorState, useWidth, CountySearch } from '../components/ui'
@@ -187,7 +187,7 @@ function ScatterView({ data, topo }: { data: CountyData; topo: Topo }) {
               rurality), so a line like this shows that two things travel together, not that one causes the other.
             </p>
             <SourceNote>
-              x: {xm.label} ({xm.source}, {xm.year}). y: {ym.label} ({ym.source}, {ym.year}). Each dot is a county; the line is an ordinary least-squares fit
+              x: {xm.label} ({sourceLine(xm)}). y: {ym.label} ({sourceLine(ym)}). Each dot is a county; the line is an ordinary least-squares fit
               (slope {fit.slope.toFixed(2)}). r is the Pearson correlation across {fit.n.toLocaleString('en-US')} counties
               {missing ? `; ${missing} counties without both values are left out` : ''}.
             </SourceNote>

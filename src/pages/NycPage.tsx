@@ -3,7 +3,7 @@ import type { County, Measure, NtaData, Topo, TractData, UhfData } from '../lib/
 import { loadNta, loadNycTopo, loadTracts, loadTractTopo, loadUhf } from '../lib/data'
 import { useQuery, hrefFor } from '../lib/url'
 import { quantileScale, divergingScale } from '../lib/scales'
-import { fmt } from '../lib/format'
+import { fmt, sourceLine } from '../lib/format'
 import { rangeTakeaway, vsReference, betterOrWorse } from '../lib/insights'
 import { NycMap } from '../components/NycMap'
 import { Legend } from '../components/Legend'
@@ -217,7 +217,7 @@ function NycView({ topo, nta, uhf, tracts }: { topo: Topo; nta: NtaData; uhf: Uh
           </div>
           <figcaption>
             <SourceNote>
-              {m.label}. Source: {m.source}, {m.year}.{' '}
+              {m.label}. Source: {sourceLine(m)}.{' '}
               {layer === 'tract'
                 ? 'CDC’s census-tract estimates for 2020 tracts, with Census Bureau 2024 tract boundaries (all-water tracts omitted). CDC notes that the smaller the area, the wider the confidence interval: read single tracts with care.'
                 : layer === 'nta'

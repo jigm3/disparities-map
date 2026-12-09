@@ -149,15 +149,31 @@ const ACS_MEASURES: MeasureMeta[] = [
   },
 ]
 
+/**
+ * Data years for a County Health Rankings measure, read from the supplemental release codebook
+ * (text extracted from the PDF by scripts/download.ts). The table cell wraps over two lines:
+ * "Life Expectancy (147) … 2021-" / "… 2023".
+ */
+export function chrYears(codebookText: string, measure: string): string {
+  const lines = codebookText.split('\n')
+  const i = lines.findIndex((l) => l.includes(measure))
+  const a = lines[i]?.match(/(\d{4})-\s*$/)?.[1]
+  const b = lines[i + 1]?.match(/(\d{4})\s*$/)?.[1]
+  if (i < 0 || !a || !b) throw new Error(`Data years for "${measure}" not found in the CHR codebook`)
+  return `${a}–${b}`
+}
+
+const CHR_FILE = 'chr_analytic_supplement_20260325.csv'
 const CHR_MEASURE: MeasureMeta = {
   id: 'lifeexp',
   label: 'Life expectancy',
   short: 'Life expectancy',
   unit: 'years',
   higherIsBetter: true,
-  source: 'County Health Rankings & Roadmaps, 2025',
-  year: '2025 release',
-  definition: 'Life expectancy in years: the "Life Expectancy raw value" column (measure v147) of the County Health Rankings 2025 analytic data file.',
+  source: 'County Health Rankings & Roadmaps, March 2026 supplemental release',
+  year: chrYears(readRaw('chr_supplement_codebook_20260325.txt'), 'Life Expectancy (147)'),
+  definition:
+    'Average number of years people are expected to live: measure v147 ("Life Expectancy") from the County Health Rankings & Roadmaps Supplemental Data Release of March 25, 2026, which updated the 2025 Annual Data Release.',
 }
 
 // ---------------------------------------------------------------------------
@@ -405,6 +421,8 @@ export interface CountyRow {
   stateName: string
   pop: number | null
   values: (number | null)[]
+  /** County Health Rankings' 95% interval for life expectancy, where published */
+  leCi: [number, number] | null
 }
 
 async function main() {
@@ -427,11 +445,15 @@ async function main() {
   if (uLines.length !== 18) throw new Error(`Expected 18 B27001 uninsured lines, found ${uLines.length}`)
   const acs = acsDerived(b17001, b19013, b27001, uLines)
 
-  // ---- CHR (row 2 holds variable codes, skip it)
-  const chrText = readRaw('chr_analytic_data2025.csv')
-  const chrRows = csvParse(chrText).slice(1)
-  const chrById = new Map(chrRows.map((r) => [r['5-digit FIPS Code']!, r]))
-  const lifeExp = (fips: string) => round(num(chrById.get(fips)?.['Life Expectancy raw value']))
+  // ---- CHR life expectancy: March 2026 supplemental release (newer than the 2025 annual file)
+  const chrRows = csvParse(readRaw(CHR_FILE))
+  const chrById = new Map(chrRows.map((r) => [r.fipscode!, r]))
+  const lifeExp = (fips: string) => round(num(chrById.get(fips)?.v147_rawvalue))
+  const lifeCi = (fips: string): [number, number] | null => {
+    const lo = round(num(chrById.get(fips)?.v147_cilow))
+    const hi = round(num(chrById.get(fips)?.v147_cihigh))
+    return lo !== null && hi !== null ? [lo, hi] : null
+  }
 
   const measures: MeasureMeta[] = [...placesMeasures(), ...ACS_MEASURES, CHR_MEASURE]
 
@@ -454,6 +476,7 @@ async function main() {
         stateName: f.properties.stateName,
         pop: num(p?.totalpopulation),
         values,
+        leCi: lifeCi(id),
       }
     })
     .sort((x, y) => x.id.localeCompare(y.id))
@@ -506,7 +529,7 @@ async function main() {
       ? 'State value = adult-population-weighted average of the state’s county model-based crude prevalence, computed by this site (the county file has no state rows).'
       : m.source.startsWith('US Census')
         ? 'State value = the Census Bureau’s published state estimate from the same ACS table.'
-        : 'State value = the state row published in the County Health Rankings 2025 analytic data file.'
+        : 'State value = the state row published in the County Health Rankings & Roadmaps March 2026 supplemental data file.'
   for (const m of measures) m.stateMethod = stateMethod(m)
 
   // ---- Report: shapes vs data
@@ -517,7 +540,7 @@ async function main() {
     const r = rows.find((x) => x.id === id)
     if (r) return `${r.name}, ${r.state}`
     const c = chrById.get(id)
-    return c ? `${c.Name}, ${c['State Abbreviation']}` : id
+    return c ? `${c.county}, ${c.state}` : id
   }
   report.counties = {
     shapes: shapeIds.size,
@@ -713,7 +736,11 @@ async function main() {
       id: um.id,
       indicator: um.indicator,
       measure: um.measure,
-      label: ind.IndicatorName,
+      // the measure type when it isn't a plain percent, e.g. "Premature mortality, age-adjusted rate"
+      label: (() => {
+        const kind = mm.MeasureName.split(',').pop()!.trim()
+        return kind === 'Percent' ? ind.IndicatorName : `${ind.IndicatorName}, ${kind.toLowerCase()}`
+      })(),
       short: um.short,
       unit: um.unit,
       higherIsBetter: um.higherIsBetter,
